@@ -21,12 +21,20 @@ existir na coleção, usar o ano mais antigo disponível e registrar no README.
 ### Normalização (feita no Python)
 
 O C não conhece offsets do Sentinel-2. O Python lê `scale`/`offset` de
-`raster:bands` do asset e grava DN normalizado:
+`raster:bands` e a propriedade `earthsearch:boa_offset_applied` da cena. Quando
+ela é `true`, o COG já teve o BOA_ADD_OFFSET aplicado pelo Earth Search:
+usa-se deslocamento zero. Caso contrário, usa-se o offset do asset.
 
 ```
-DN_norm = clip(round(DN + offset/scale), 0, 65535)    # reflectância = DN_norm * 1e-4
-DN == 0 (nodata) continua 0
+deslocamento = 0 se earthsearch:boa_offset_applied == true, senão offset
+DN_norm = clip(round(DN + deslocamento/scale), 0, 65535)
+DN == 0 (nodata) continua 0; reflectância = DN_norm * 1e-4
 ```
+
+A regra evita aplicar o offset duas vezes. Em uma janela 1000×1000 do 20LNQ,
+B04 de 2018 apresentou p5/p50 de 197/800 e B04 de 2024, 226/965; as medianas
+de B08 foram 2480 e 2586, respectivamente. A proximidade dos valores brutos
+confirma a necessidade de respeitar a indicação de harmonização do catálogo.
 
 ### Tamanhos de entrada
 

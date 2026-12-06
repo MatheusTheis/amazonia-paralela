@@ -1,0 +1,3 @@
+{"versao":"sequencial","tamanho":"g","largura":10980,"altura":10980,"repeticao":1,"processos":1,"bloco":null,"tempos":{"leitura":0.239454,"calculo":9.361459,"total":9.600913},"pixels_desmatados":4570119,"area_ha":45701.19}
+{"versao":"sequencial","tamanho":"g","largura":10980,"altura":10980,"repeticao":2,"processos":1,"bloco":null,"tempos":{"leitura":0.239454,"calculo":8.767411,"total":9.006865},"pixels_desmatados":4570119,"area_ha":45701.19}
+{"versao":"sequencial","tamanho":"g","largura":10980,"altura":10980,"repeticao":3,"processos":1,"bloco":null,"tempos":{"leitura":0.239454,"calculo":8.986647,"total":9.226101},"pixels_desmatados":4570119,"area_ha":45701.19}
