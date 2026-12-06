@@ -1,0 +1,132 @@
+:root {
+  font-family: 'Archivo Variable', sans-serif;
+  color: var(--texto);
+  background: var(--fundo);
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+main,
+section,
+article,
+.introducao > *,
+.graficos > * {
+  min-width: 0;
+}
+svg {
+  max-width: 100%;
+  height: auto;
+}
+p {
+  max-width: 70ch;
+  color: #c1d0c6;
+  line-height: 1.55;
+}
+h1,
+h2,
+h3,
+strong,
+.numero {
+  font-stretch: 115%;
+  font-weight: 650;
+}
+h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.15;
+}
+h2 {
+  margin: 0;
+  font-size: clamp(2.4rem, 4vw, 4rem);
+  line-height: 1.05;
+}
+h3 {
+  font-size: 1.25rem;
+}
+button,
+select,
+input {
+  font: inherit;
+}
+select,
+button {
+  padding: 0.65em;
+  border: 1px solid #738e80;
+  border-radius: 4px;
+  color: var(--texto);
+  background: var(--superficie);
+}
+button {
+  color: var(--fundo);
+  background: var(--computacao);
+  font-weight: 700;
+  cursor: pointer;
+}
+button.secundario {
+  color: var(--texto);
+  background: transparent;
+}
+button:disabled {
+  opacity: 0.6;
+}
+input {
+  accent-color: var(--computacao);
+}
+label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+main section {
+  padding: clamp(4rem, 8vw, 8rem) max(5vw, calc((100vw - 1500px) / 2));
+}
+.alternada {
+  background: var(--superficie);
+}
+.introducao {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+  margin-bottom: 3rem;
+}
+.introducao p {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.vazio {
+  margin: 2rem 0;
+  padding: 1rem 1.5rem;
+  border-left: 3px solid var(--computacao);
+  background: var(--superficie);
+}
+.alternada .vazio {
+  background: var(--fundo);
+}
+.erro {
+  color: #f1b6a9;
+}
+:focus-visible {
+  outline: 3px solid var(--texto);
+  outline-offset: 3px;
+}
+@media (max-width: 800px) {
+  main section {
+    padding: 4rem 1.25rem;
+  }
+  .introducao {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+    animation: none !important;
+  }
+}

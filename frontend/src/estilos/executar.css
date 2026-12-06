@@ -1,0 +1,109 @@
+.formulario {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 1rem;
+}
+.formulario label {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+}
+.estado-execucao {
+  min-height: 1.5em;
+}
+.legenda-fases,
+.legenda-grafico {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem 1.3rem;
+  margin: 1rem 0;
+  color: var(--secundario);
+}
+.legenda-fases span,
+.legenda-grafico span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.legenda-fases i,
+.legenda-grafico i {
+  display: inline-block;
+  width: 18px;
+  height: 12px;
+}
+.corrida {
+  border-top: 1px solid var(--linha);
+}
+.corrida-linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 3fr) minmax(160px, 1fr);
+  align-items: center;
+  gap: 1.5rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--linha);
+}
+.corrida-linha span {
+  color: var(--secundario);
+}
+.progresso,
+.resultado-corrida span {
+  display: block;
+}
+.pista {
+  position: relative;
+  height: 32px;
+  min-width: 0;
+  background: var(--linha);
+}
+.barra-corrida {
+  display: flex;
+  height: 24px;
+  margin-top: 4px;
+}
+.barra-corrida span {
+  display: block;
+  height: 100%;
+}
+.marca-repeticao {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 32px;
+  background: var(--texto);
+}
+.opcoes-corrida {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.ampliado {
+  position: absolute;
+  left: 8px;
+  top: 32px;
+  font-size: 0.85rem;
+}
+.resultado-corrida {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.resultado-corrida strong {
+  display: block;
+  font-size: 1.5rem;
+}
+.resultado-corrida .verificacao {
+  color: #b5d4bb;
+}
+.resultado-corrida .erro {
+  color: #f1b6a9;
+}
+.nota {
+  font-size: 0.9rem;
+}
+@media (max-width: 800px) {
+  .corrida-linha {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+}

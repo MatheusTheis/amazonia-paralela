@@ -1,0 +1,48 @@
+import { useEffect, useState } from 'react';
+import { carregarTodosLimites, carregarResultado, carregarResumo } from './dados';
+import type { Limites, Resultado, Resumo, Tamanho } from './tipos';
+import { tamanhos } from './tipos';
+import Mapa from './secoes/Mapa';
+import Pipeline from './secoes/Pipeline';
+import ExecutarAoVivo from './secoes/ExecutarAoVivo';
+import Desempenho from './secoes/Desempenho';
+import Rodape from './secoes/Rodape';
+
+export default function App() {
+  const [tamanho, setTamanho] = useState<Tamanho>('p');
+  const [limites, setLimites] = useState<Partial<Record<Tamanho, Limites>>>({});
+  const [resultados, setResultados] = useState<Partial<Record<Tamanho, Resultado>>>({});
+  const [resumo, setResumo] = useState<Resumo | null>(null);
+
+  useEffect(() => {
+    tamanhos.forEach((t) => {
+      carregarResultado(t)
+        .then((valor) => setResultados((atual) => ({ ...atual, [t]: valor })))
+        .catch(console.error);
+    });
+    carregarTodosLimites().then(setLimites).catch(console.error);
+    carregarResumo().then(setResumo).catch(console.error);
+  }, []);
+
+  return (
+    <>
+      <Mapa
+        tamanho={tamanho}
+        setTamanho={setTamanho}
+        limites={limites}
+        resultado={resultados[tamanho]}
+      />
+      <main>
+        <Pipeline resultado={resultados.p} />
+        <ExecutarAoVivo
+          tamanho={tamanho}
+          setTamanho={setTamanho}
+          resultados={resultados}
+          resumo={resumo}
+        />
+        <Desempenho tamanho={tamanho} setTamanho={setTamanho} resumo={resumo} />
+      </main>
+      <Rodape />
+    </>
+  );
+}

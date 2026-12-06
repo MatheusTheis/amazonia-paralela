@@ -8,3 +8,5 @@ saidas/
 __pycache__/
 .ipynb_checkpoints/
 .tmp/
+node_modules/
+frontend/dist/

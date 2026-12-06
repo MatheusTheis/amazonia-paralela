@@ -1,0 +1,9 @@
+footer {
+  padding: 3rem 5vw;
+  color: var(--secundario);
+  background: var(--superficie);
+}
+footer p {
+  margin: 0.6rem 0;
+  color: var(--secundario);
+}

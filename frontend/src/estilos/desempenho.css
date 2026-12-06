@@ -1,0 +1,163 @@
+.seletor-desempenho {
+  margin-bottom: 3rem;
+}
+.graficos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3rem;
+}
+.bloco-grafico {
+  margin: 2.5rem 0 4rem;
+  min-width: 0;
+}
+.bloco-grafico h3 {
+  margin-bottom: 1rem;
+}
+.rolagem-grafico,
+.rolagem-tabela {
+  overflow-x: auto;
+}
+.rolagem-grafico svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+}
+.rolagem-grafico svg text {
+  fill: #c1d0c6;
+  font:
+    16px 'Archivo Variable',
+    sans-serif;
+}
+.rolagem-grafico svg .configuracao-grafico {
+  fill: var(--secundario);
+  font-size: 16px;
+}
+.legenda-grafico .linha-medida,
+.legenda-grafico .linha-ideal,
+.legenda-grafico .linha-amdahl {
+  height: 0;
+  border-top: 3px solid var(--computacao);
+}
+.legenda-grafico .linha-ideal {
+  border-top: 2px dashed var(--secundario);
+}
+.legenda-grafico .linha-amdahl {
+  border-top: 2px dotted var(--pasto);
+}
+.barra {
+  display: flex;
+  height: 24px;
+  margin: 0.75rem 0;
+  background: var(--linha);
+}
+.barra span {
+  display: block;
+  height: 100%;
+}
+.composicao > div,
+.copias > div {
+  display: grid;
+  grid-template-columns: minmax(130px, 1fr) minmax(200px, 4fr) minmax(160px, 1fr);
+  align-items: center;
+  gap: 1rem;
+}
+.subtitulo-desempenho {
+  margin: 5rem 0 1rem;
+  font-size: 2rem;
+}
+.mapa-calor {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 4px;
+  text-align: left;
+}
+.mapa-calor th,
+.mapa-calor td {
+  padding: 0.5rem;
+  overflow-wrap: anywhere;
+}
+.mapa-calor th {
+  color: var(--secundario);
+  font-weight: 500;
+}
+.eixo-comparacao,
+.linha-comparacao {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(0, 2fr) minmax(190px, 1fr);
+  align-items: center;
+  gap: 1rem;
+}
+.eixo-comparacao svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.eixo-comparacao svg text {
+  fill: var(--secundario);
+  font:
+    16px 'Archivo Variable',
+    sans-serif;
+}
+.grupo-comparacao {
+  padding: 1rem 0;
+  border-top: 1px solid var(--linha);
+}
+.grupo-comparacao h4 {
+  margin: 0 0 0.7rem;
+}
+.grupo-comparacao h4 span {
+  margin-left: 0.5rem;
+  color: var(--secundario);
+  font-weight: 400;
+}
+.linha-comparacao {
+  min-width: 0;
+  margin: 0.7rem 0;
+}
+.linha-comparacao > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pista-comparacao {
+  min-width: 0;
+  height: 20px;
+  background: var(--linha);
+}
+.pista-comparacao > div {
+  min-width: 2px;
+  height: 100%;
+}
+@media (max-width: 1500px) {
+  .graficos {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+@media (max-width: 800px) {
+  .composicao > div,
+  .copias > div {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+    margin-bottom: 1rem;
+  }
+  .eixo-comparacao,
+  .linha-comparacao {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.35rem;
+  }
+  .eixo-comparacao > span {
+    display: none;
+  }
+  .linha-comparacao {
+    margin: 1.2rem 0;
+  }
+  .mapa-calor {
+    font-size: 0.8rem;
+  }
+  .mapa-calor th,
+  .mapa-calor td {
+    padding: 0.2rem;
+  }
+}
