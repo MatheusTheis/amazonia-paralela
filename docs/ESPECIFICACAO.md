@@ -1,6 +1,6 @@
 # Especificação — Amazônia Paralela
 
-Contrato comum às quatro versões (sequencial, MPI, CUDA, HIP). Toda versão
+Contrato comum às três versões (sequencial, MPI, HIP). Toda versão
 lê os mesmos arquivos, aplica exatamente o mesmo algoritmo e grava as mesmas
 saídas, para que a verificação compare arquivo com arquivo.
 
@@ -48,7 +48,7 @@ confirma a necessidade de respeitar a indicação de harmonização do catálogo
 | `g`    | 10980 × 10980  | tile inteiro (`20LNQ`)                         |
 | `xg`   | 20480 × 20480  | mosaico dos 4 tiles (`rasterio.merge`), recortado |
 
-Os quatro arquivos de um tamanho (2018 e 2024) precisam estar **alinhados no
+Os quatro arquivos de entrada de um tamanho (2018 e 2024) precisam estar **alinhados no
 mesmo grid** (mesma transformada e mesma extensão).
 
 ### Formato binário `.bin` (little-endian)
@@ -66,7 +66,7 @@ Entradas: `dados/bin/<tam>/b04_2018.bin`, `b08_2018.bin`, `b04_2024.bin`,
 `b08_2024.bin` (uint16). O Python também grava `dados/bin/<tam>/info.json`
 (ids das cenas, datas, nuvem, transformada, EPSG) e `previa_2024.png`.
 
-## 3. Algoritmo (idêntico nas quatro versões)
+## 3. Algoritmo (idêntico nas três versões)
 
 Tudo em `float` (32 bits). Bordas da imagem: **clamp-to-edge** (repete o
 pixel da borda).
@@ -95,7 +95,7 @@ pixel da borda).
 
 As funções por pixel (NDVI, gaussiano, Sobel, classificação, faixa do
 histograma) ficam em `comum/algoritmo.h`, marcadas com a macro `HD`
-(`__host__ __device__` quando compilado por nvcc/hipcc, vazia no gcc), para que
+(`__host__ __device__` quando compilado pelo hipcc, vazia no gcc), para que
 todas as versões usem literalmente o mesmo código de cálculo.
 
 ## 4. Saídas
@@ -105,7 +105,7 @@ todas as versões usem literalmente o mesmo código de cálculo.
 - `delta.bin` (float32), `sobel.bin` (float32), `mascara.bin` (uint8)
 - `resultado.json`: `{"pixels_desmatados", "area_ha", "pixels_validos", "histograma":[256]}`
 
-`<versao>` ∈ `sequencial`, `mpi`, `cuda`, `hip`.
+`<versao>` ∈ `sequencial`, `mpi`, `hip`.
 
 ## 5. Linha de comando (todas as versões)
 
@@ -126,7 +126,7 @@ todas as versões usem literalmente o mesmo código de cálculo.
 
 - `tempos` sempre em segundos. Cada versão acrescenta suas fases:
   - MPI: `distribuicao`, `halo`, `calculo`, `reducao`, `coleta` (opção `-np` via `mpiexec`)
-  - GPU: `h2d`, `k_ndvi`, `k_gauss`, `k_delta_sobel_mascara`, `k_histograma`,
+  - HIP: `h2d`, `k_ndvi`, `k_gauss`, `k_delta_sobel_mascara`, `k_histograma`,
     `kernels`, `d2h` (opções `--bloco 16x16`, `--memoria global|compartilhada`,
     `--host pageable|pinned`)
 - `leitura` (disco) não entra em `calculo`; o speedup usa `calculo` e também

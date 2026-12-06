@@ -1,15 +1,15 @@
 # Instruções para agentes
 
 Trabalho da disciplina de Programação Paralela: detecção de desmatamento em
-imagens Sentinel-2 com versões **sequencial (C)**, **MPI (C + MS-MPI)**,
-**CUDA** e **HIP**. A especificação completa está em `docs/ESPECIFICACAO.md` —
+imagens Sentinel-2 com versões **sequencial (C)**, **MPI (C + MS-MPI)**
+e **HIP** (GPU AMD Radeon RX 9070 XT; não há versão CUDA). A especificação completa está em `docs/ESPECIFICACAO.md` —
 siga-a à risca; ela é o contrato entre as versões.
 
 ## Convenções
 
 - Nomes de arquivos, funções, variáveis e comentários **em português**, sem
   acentos em identificadores (ex.: `processar_sequencial`, `ler_imagem`).
-- C11, sem bibliotecas externas além do MPI/CUDA/HIP. Código simples de
+- C11, sem bibliotecas externas além do MPI/HIP. Código simples de
   apresentar em sala: funções curtas, a diferença entre as versões visível.
 - Cálculo por pixel **somente** em `comum/algoritmo.h` (macro `HD`). Nenhuma
   versão reimplementa NDVI, gaussiano, Sobel ou limiares.
@@ -31,7 +31,7 @@ dados/       scripts Python de download/conversão (+ .venv, brutos/, bin/ ignor
 comum/       imagem.h/.c (ler/gravar .bin), algoritmo.h, tempo.h, saida_json.h/.c
 sequencial/  main.c, processamento.c
 mpi/         main.c, processamento_mpi.c
-gpu/         kernels.cu, main.cu, gpu_compat.h, notebook Colab
+gpu/         HIP: main.hip, kernels.hip (compilados com hipcc)
 analise/     verificar.py, benchmark.ps1, graficos.py, resultados/
 relatorio/   fonte do relatório e PDF
 docs/        especificação e ADR
