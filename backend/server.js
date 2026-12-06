@@ -40,7 +40,7 @@ function obterMaquina() {
   }
   return {
     sistema: { darwin: 'macOS', win32: 'Windows', linux: 'Linux' }[process.platform] || os.type(),
-    cpu: (os.cpus()[0]?.model || 'CPU desconhecida').replace(/s+/g, ' ').trim(),
+    cpu: (os.cpus()[0]?.model || 'CPU desconhecida').replace(/\s+/g, ' ').trim(),
     nucleos: os.cpus().length,
     memoria_gb: Math.round(os.totalmem() / 1024 ** 3),
     versoes,
