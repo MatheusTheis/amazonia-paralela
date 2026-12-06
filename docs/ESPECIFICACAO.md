@@ -125,10 +125,16 @@ todas as versões usem literalmente o mesmo código de cálculo.
 ```
 
 - `tempos` sempre em segundos. Cada versão acrescenta suas fases:
-  - MPI: `distribuicao`, `halo`, `calculo`, `reducao`, `coleta` (opção `-np` via `mpiexec`)
+  - MPI: `distribuicao`, `halo`, `computacao`, `reducao`, `coleta`, `calculo` (opção `-n` via `mpiexec`)
   - HIP: `h2d`, `k_ndvi`, `k_gauss`, `k_delta_sobel_mascara`, `k_histograma`,
     `kernels`, `d2h` (opções `--bloco 16x16`, `--memoria global|compartilhada`,
     `--host pageable|pinned`)
+- No MPI, uma barreira precede cada repetição. `calculo` mede no rank 0 o tempo
+  desde o início da distribuição até o fim da coleta. `distribuicao`, `halo`,
+  `reducao` e `coleta` são tempos acumulados no rank 0; `computacao` é o máximo
+  entre os ranks do tempo acumulado de cálculo puro. As fases podem incluir
+  espera por outros ranks e a soma não necessariamente equivale a `calculo`.
+  `total` é `leitura + calculo` e `processos` ? o tamanho do comunicador.
 - `leitura` (disco) não entra em `calculo`; o speedup usa `calculo` e também
   é reportado com `total`.
 

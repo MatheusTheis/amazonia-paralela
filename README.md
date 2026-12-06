@@ -1,6 +1,6 @@
 # Amazônia Paralela
 
-Detecção de mudanças de vegetação em Sentinel-2, usando um algoritmo compartilhado entre as implementações. Nesta fase está disponível a versão sequencial.
+Detecção de mudanças de vegetação em Sentinel-2, usando um algoritmo compartilhado entre as implementações. Estão disponíveis as versões sequencial e MPI.
 
 ## Preparação no Windows
 
@@ -32,3 +32,18 @@ Caso contrário, aplica `offset/scale`, preservando nodata zero. Em uma janela
 226/965; as medianas de B08 foram 2480 e 2586. Esses valores mostram que os
 COGs de 2024 já estão harmonizados com os de 2018.
 
+
+## MPI e benchmarks
+
+Com o MS-MPI instalado nos caminhos padrão do SDK e do runtime:
+
+```powershell
+./build.ps1 mpi            # ou ./build.ps1 todos
+& 'C:/Program Files/Microsoft MPI/Bin/mpiexec.exe' -n 4 ./bin/mpi.exe dados/bin/p saidas/mpi/p_p4 --repeticoes 3
+./dados/.venv/Scripts/python.exe analise/verificar.py saidas/sequencial/p saidas/mpi/p_p4 --tolerancia 0 --tolerancia-mascara 0
+./analise/benchmark.ps1 -Versao sequencial
+./analise/benchmark.ps1 -Versao mpi -Tamanhos p,m,g,xg -Processos 1,2,4,8,16 -Repeticoes 10
+```
+
+O benchmark grava JSONL em `analise/resultados/` e usa `--sem-saida`.
+Cada processo precisa receber pelo menos duas linhas, para a troca de halo.
