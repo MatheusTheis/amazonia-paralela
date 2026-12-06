@@ -1,0 +1,9 @@
+dados/brutos/
+dados/bin/
+dados/.venv/
+saidas/
+*.exe
+*.o
+*.obj
+__pycache__/
+.ipynb_checkpoints/
