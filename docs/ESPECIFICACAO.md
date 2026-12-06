@@ -15,8 +15,11 @@ B08 (infravermelho próximo), resolução de 10 m (cada pixel = 100 m² = 0,01 h
 Fonte: catálogo STAC público `https://earth-search.aws.element84.com/v1`,
 coleção `sentinel-2-l2a`, sem login. Tiles MGRS `20LMP`, `20LNP`, `20LMQ`,
 `20LNQ` (todos em EPSG:32720). Uma cena por tile e por ano, na estação seca
-(julho a setembro), com a menor cobertura de nuvens (alvo < 2%). Se 2018 não
-existir na coleção, usar o ano mais antigo disponível e registrar no README.
+(julho a setembro), com `s2:nodata_pixel_percentage` inferior a 5% e a menor
+cobertura de nuvens entre as cenas elegíveis (alvo < 2%). Se nenhuma cena
+passar no período, ampliar a busca para junho a outubro e registrar no README.
+Metadados de nodata ou nuvem ausentes não qualificam a cena. Se 2018 não existir
+na coleção, usar o ano mais antigo disponível e registrar no README.
 
 ### Normalização (feita no Python)
 

@@ -11,7 +11,7 @@ C:\Python313\python.exe -m venv dados/.venv
 ./dados/.venv/Scripts/python.exe dados/preparar.py
 ```
 
-O preparo baixa as bandas dos quatro tiles e gera p, m, g e xg. Use `--tamanhos p,m` para limitar os tamanhos. Os dados baixados e binários não são versionados. A seleção usa a cena de menor nuvem em julho a setembro; caso 2018 esteja indisponível, usa o ano mais antigo disponível e avisa.
+O preparo baixa as bandas dos quatro tiles e gera p, m, g e xg. Use `--tamanhos p,m` para limitar os tamanhos. Os dados baixados e binários não são versionados. A seleção exige `s2:nodata_pixel_percentage < 5` e escolhe a cena de menor nuvem entre julho e setembro. Se não houver cena elegível, amplia a busca para junho a outubro e avisa; registre essa ampliação aqui. Caso 2018 esteja indisponível, usa o ano mais antigo disponível e avisa. Nesta seleção, não foi necessário ampliar o período nem substituir o ano.
 
 ## Compilação e execução
 
@@ -32,7 +32,3 @@ Caso contrário, aplica `offset/scale`, preservando nodata zero. Em uma janela
 226/965; as medianas de B08 foram 2480 e 2586. Esses valores mostram que os
 COGs de 2024 já estão harmonizados com os de 2018.
 
-A seleção por menor nuvem inclui cenas 20LMQ com cobertura parcial: cerca de
-97,6% do tile é nodata em cada ano nas cenas escolhidas. Por isso, mesmo após a
-correção do offset, aproximadamente 22,3% do mosaico xg permanece zero. Os
-pixels sem cobertura são inválidos para a classificação.

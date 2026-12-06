@@ -55,7 +55,7 @@ def main():
         for ano in ('2018', '2024'):
             for banda, chave in (('b04', 'red'), ('b08', 'nir')):
                 asset = cenas[tile][ano]['assets'][chave]
-                destino = BASE / 'brutos' / f'{tile}_{ano}_{banda}.tif'
+                destino = BASE / 'brutos' / f"{cenas[tile][ano]['id']}_{banda}.tif"
                 baixar(asset['href'], destino)
                 caminhos[tile, ano, banda] = destino
     with rasterio.open(caminhos['20LNQ', '2024', 'b04']) as base:
