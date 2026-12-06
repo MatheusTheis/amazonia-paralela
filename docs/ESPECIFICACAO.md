@@ -129,6 +129,10 @@ todas as versões usem literalmente o mesmo código de cálculo.
   - HIP: `h2d`, `k_ndvi`, `k_gauss`, `k_delta_sobel_mascara`, `k_histograma`,
     `kernels`, `d2h` (opções `--bloco 16x16`, `--memoria global|compartilhada`,
     `--host pageable|pinned`)
+- No HIP, `calculo` vai do início de `h2d` ao fim de `d2h`, incluindo as
+  cópias. `kernels` é a soma dos tempos dos quatro kernels, e `total` é
+  `leitura + calculo`. O JSON informa `memoria`, `host` efetivamente utilizado
+  e o nome da `gpu`.
 - No MPI, uma barreira precede cada repetição. `calculo` mede no rank 0 o tempo
   desde o início da distribuição até o fim da coleta. `distribuicao`, `halo`,
   `reducao` e `coleta` são tempos acumulados no rank 0; `computacao` é o máximo

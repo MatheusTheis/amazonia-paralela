@@ -47,3 +47,20 @@ Com o MS-MPI instalado nos caminhos padrão do SDK e do runtime:
 
 O benchmark grava JSONL em `analise/resultados/` e usa `--sem-saida`.
 Cada processo precisa receber pelo menos duas linhas, para a troca de halo.
+
+## HIP (GPU AMD)
+
+Com o HIP SDK 7.2 instalado em `C:\Program Files\AMD\ROCm\7.2`:
+
+```powershell
+./build.ps1 hip
+./bin/hip.exe dados/bin/p saidas/hip/p --bloco 16x16 --memoria compartilhada --host pinned --repeticoes 3
+./dados/.venv/Scripts/python.exe analise/verificar.py saidas/sequencial/p saidas/hip/p --tolerancia 0
+./analise/benchmark.ps1 -Versao hip
+```
+
+`--bloco` define as dimensões do bloco de threads (até 1024 threads); `--memoria`
+aceita `global` ou `compartilhada` (tile com halo no gaussiano); `--host` aceita
+`pageable` ou `pinned`. Se a alocação pinned falhar, a execução usa pageable e
+registra a escolha efetiva no JSON. Compilado com `-ffp-contract=off`, o
+resultado é bit a bit igual ao sequencial.
