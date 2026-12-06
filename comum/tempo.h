@@ -14,7 +14,7 @@ static double tempo_atual(void) {
 #include <time.h>
 static double tempo_atual(void) {
     struct timespec instante;
-    timespec_get(&instante, TIME_UTC);
+    clock_gettime(CLOCK_MONOTONIC, &instante);
     return (double)instante.tv_sec + instante.tv_nsec * 1e-9;
 }
 #endif

@@ -2,6 +2,15 @@ export const tamanhos = ['p', 'm', 'g', 'xg'] as const;
 export type Tamanho = (typeof tamanhos)[number];
 export type Versao = 'sequencial' | 'mpi' | 'hip';
 
+export interface Maquina {
+  sistema: string;
+  cpu: string;
+  nucleos: number;
+  memoria_gb: number;
+  versoes: Record<Versao, { disponivel: boolean; motivo: string }>;
+  tamanhos: Tamanho[];
+}
+
 export interface Estatistica {
   media: number;
   desvio: number;
@@ -18,6 +27,7 @@ export interface Medicao {
 }
 
 export interface Resumo {
+  hardware: { cpu: string; ram: string; gpu: string };
   sequencial: Record<string, Medicao>;
   mpi: Record<string, Record<string, Medicao>>;
   hip: Record<string, Medicao[]>;

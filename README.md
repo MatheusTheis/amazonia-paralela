@@ -60,6 +60,35 @@ npm --prefix backend start
 O roteiro sugerido de apresentação está em
 [frontend/README-visual.md](frontend/README-visual.md).
 
+## Rodar no macOS (apresentação)
+
+Instale as ferramentas do Xcode com `xcode-select --install` e o
+[Homebrew](https://brew.sh/). Depois, na raiz do projeto:
+
+```bash
+brew install node open-mpi
+chmod +x build.sh
+./build.sh todos
+```
+
+Copie deste PC as pastas `dados/bin/p`, `dados/bin/m` e `dados/bin/g` por
+pendrive ou nuvem para `dados/bin/` no Mac (aproximadamente 35 MB, 233 MB e
+923 MB, respectivamente). Como alternativa, gere os dados com Python pela
+seção 2, usando `dados/.venv/bin/python` no macOS.
+
+Em terminais separados, inicie backend e frontend:
+
+```bash
+npm --prefix backend install
+npm --prefix backend start
+# Em outro terminal:
+npm --prefix frontend install
+npm --prefix frontend run dev
+```
+
+Abra o endereço mostrado pelo Vite. HIP não roda no Mac; a referência fixa
+mostra os números da Radeon RX 9070 XT do PC de desenvolvimento.
+
 ## 2. Preparar os dados
 
 Requisito: Python 3.11+ (testado com 3.13). Os dados vêm do catálogo público

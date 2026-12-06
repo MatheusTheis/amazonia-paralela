@@ -2,15 +2,59 @@ const express = require('express');
 const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const os = require('os');
 
 const app = express();
 const raiz = path.resolve(__dirname, '..');
-const mpiexec = 'C:/Program Files/Microsoft MPI/Bin/mpiexec.exe';
+const windows = process.platform === 'win32';
+const executavel = (versao) => path.join(raiz, 'bin', versao + (windows ? '.exe' : ''));
+function encontrarMpi() {
+  const candidatos = windows
+    ? ['C:/Program Files/Microsoft MPI/Bin/mpiexec.exe']
+    : [...(process.env.PATH || '').split(path.delimiter).map((pasta) => path.join(pasta, 'mpiexec')),
+      '/opt/homebrew/bin/mpiexec', '/usr/local/bin/mpiexec'];
+  return candidatos.find((caminho) => {
+    try {
+      fs.accessSync(caminho, fs.constants.X_OK);
+      return true;
+    } catch {
+      return false;
+    }
+  });
+}
+function obterMaquina() {
+  const mpi = encontrarMpi();
+  const versoes = {};
+  for (const versao of ['sequencial', 'mpi', 'hip']) {
+    const existe = fs.existsSync(executavel(versao));
+    const disponivel = existe && (versao !== 'mpi' || Boolean(mpi));
+    let motivo = '';
+    if (!disponivel) {
+      motivo = versao === 'hip'
+        ? 'Requer GPU AMD com ROCm/HIP — veja a referência acima'
+        : versao === 'mpi' && existe
+          ? 'mpiexec não encontrado'
+          : 'Executável não compilado';
+    }
+    versoes[versao] = { disponivel, motivo };
+  }
+  return {
+    sistema: { darwin: 'macOS', win32: 'Windows', linux: 'Linux' }[process.platform] || os.type(),
+    cpu: (os.cpus()[0]?.model || 'CPU desconhecida').replace(/s+/g, ' ').trim(),
+    nucleos: os.cpus().length,
+    memoria_gb: Math.round(os.totalmem() / 1024 ** 3),
+    versoes,
+    tamanhos: ['p', 'm', 'g', 'xg'].filter((tamanho) =>
+      fs.existsSync(path.join(raiz, 'dados', 'bin', tamanho, 'info.json'))),
+  };
+}
 
 app.use((req, res, next) => {
   res.set('Access-Control-Allow-Origin', '*');
   next();
 });
+
+app.get('/maquina', (req, res) => res.json(obterMaquina()));
 
 app.get('/resumo', (req, res) => {
   res.sendFile(path.join(raiz, 'frontend/public/visual/resumo.json'), (erro) => {
@@ -57,12 +101,13 @@ app.get('/executar', (req, res) => {
     res.end();
   };
 
-  const exe = path.join(raiz, 'bin', `${versao}.exe`);
+  const exe = executavel(versao);
+  const mpiexec = encontrarMpi();
   if (!fs.existsSync(exe)) {
-    return falhar(`Executável ${exe} não encontrado. Execute ./build.ps1 para compilar ${versao}.`);
+    return falhar(`Executável ${exe} não encontrado. Compile ${versao} com o script de build da plataforma.`);
   }
-  if (versao === 'mpi' && !fs.existsSync(mpiexec)) {
-    return falhar(`MS-MPI não encontrado em ${mpiexec}.`);
+  if (versao === 'mpi' && !mpiexec) {
+    return falhar(windows ? 'MS-MPI não encontrado (instale o Microsoft MPI).' : 'mpiexec não encontrado (instale o Open MPI: brew install open-mpi).');
   }
 
   const args = [
@@ -80,7 +125,7 @@ app.get('/executar', (req, res) => {
   try {
     filho = spawn(
       versao === 'mpi' ? mpiexec : exe,
-      versao === 'mpi' ? ['-n', processos, exe, ...args] : args,
+      versao === 'mpi' ? [...(windows ? [] : ['--oversubscribe']), '-n', processos, exe, ...args] : args,
       { cwd: raiz, windowsHide: true },
     );
   } catch (erro) {

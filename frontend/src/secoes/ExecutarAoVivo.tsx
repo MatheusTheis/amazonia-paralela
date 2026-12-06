@@ -5,6 +5,8 @@ import {
   type Configuracao,
   type Execucao,
   type LinhaExecucao,
+  type Maquina,
+  type Medicao,
   type Resultado,
   type Resumo,
   type Tamanho,
@@ -16,6 +18,85 @@ interface Props {
   setTamanho: (valor: Tamanho) => void;
   resultados: Partial<Record<Tamanho, Resultado>>;
   resumo: Resumo | null;
+}
+
+interface Referencia {
+  nome: string;
+  versao: Versao;
+  medicao: Medicao;
+}
+
+interface PropsReferencia {
+  referencia: Referencia;
+  fasesDaBarra: (versao: Versao) => string[];
+  posicao: (valor: number) => number;
+}
+
+function LinhaReferencia({ referencia, fasesDaBarra, posicao }: PropsReferencia) {
+  const fasesVisiveis = fasesDaBarra(referencia.versao);
+  const total = fasesVisiveis.reduce(
+    (soma, fase) => soma + (referencia.medicao.tempos[fase]?.media ?? 0),
+    0,
+  );
+  const largura = posicao(total);
+  let acumulado = 0;
+
+  return (
+    <div className="corrida-linha">
+      <div>
+        <strong>{referencia.nome}</strong>
+        <br />
+        <span>referência</span>
+      </div>
+      <div className="pista">
+        <div className="barra-corrida" style={{ width: `${largura * 100}%` }}>
+          {fasesVisiveis.map((fase) => {
+            const valor = referencia.medicao.tempos[fase]?.media ?? 0;
+            const inicio = posicao(acumulado);
+            acumulado += valor;
+            const larguraFase = largura ? (100 * (posicao(acumulado) - inicio)) / largura : 0;
+            return (
+              <span
+                key={fase}
+                title={`${nomesFases[fase]}: ${formatar(valor, 4)} s`}
+                style={{ width: `${larguraFase}%`, background: coresFases[fase] }}
+              />
+            );
+          })}
+        </div>
+      </div>
+      <div className="resultado-corrida">
+        <strong>{formatar(referencia.medicao.tempos.calculo.media, 3)} s</strong>
+        <span>cálculo</span>
+      </div>
+    </div>
+  );
+}
+
+function ReferenciaPc({ resumo, tamanho, referencias, fasesDaBarra, posicao }: {
+  resumo: Resumo | null;
+  tamanho: Tamanho;
+  referencias: Referencia[];
+  fasesDaBarra: (versao: Versao) => string[];
+  posicao: (valor: number) => number;
+}) {
+  return (
+    <div className="referencia-pc">
+      <h3>Medido no PC de desenvolvimento</h3>
+      {resumo && (
+        <p>{resumo.hardware.cpu} · {resumo.hardware.ram} · {resumo.hardware.gpu}</p>
+      )}
+      <p>Recorte {tamanho.toUpperCase()} · referência</p>
+      {referencias.map((referencia) => (
+        <LinhaReferencia
+          key={referencia.versao}
+          referencia={referencia}
+          fasesDaBarra={fasesDaBarra}
+          posicao={posicao}
+        />
+      ))}
+    </div>
+  );
 }
 
 const coresFases: Record<string, string> = {
@@ -70,19 +151,22 @@ function Seletor({
   valor,
   opcoes,
   mudar,
+  indisponiveis = {},
 }: {
   nome: string;
   valor: string;
   opcoes: string[];
   mudar: (valor: string) => void;
+  indisponiveis?: Record<string, string>;
 }) {
   return (
     <label>
       {nome}
       <select value={valor} onChange={(evento) => mudar(evento.target.value)}>
         {opcoes.map((opcao) => (
-          <option key={opcao} value={opcao}>
+          <option key={opcao} value={opcao} disabled={Boolean(indisponiveis[opcao])}>
             {opcao}
+            {indisponiveis[opcao] ? `: ${indisponiveis[opcao]}` : ''}
           </option>
         ))}
       </select>
@@ -91,6 +175,7 @@ function Seletor({
 }
 
 export default function ExecutarAoVivo({ tamanho, setTamanho, resultados, resumo }: Props) {
+  const [maquina, setMaquina] = useState<Maquina | null>(null);
   const [versao, setVersao] = useState<Versao>('sequencial');
   const [processos, setProcessos] = useState('2');
   const [bloco, setBloco] = useState('16x16');
@@ -108,7 +193,16 @@ export default function ExecutarAoVivo({ tamanho, setTamanho, resultados, resumo
   const fonteAtual = useRef<EventSource | null>(null);
   const contador = useRef(0);
 
-  useEffect(() => () => fonteAtual.current?.close(), []);
+  useEffect(() => {
+    fetch('http://localhost:3001/maquina')
+      .then((resposta) => {
+        if (!resposta.ok) throw new Error('Backend indisponível');
+        return resposta.json() as Promise<Maquina>;
+      })
+      .then(setMaquina)
+      .catch(() => setMaquina(null));
+    return () => fonteAtual.current?.close();
+  }, []);
 
   useEffect(() => {
     if (!pistaRef.current) return;
@@ -207,8 +301,60 @@ export default function ExecutarAoVivo({ tamanho, setTamanho, resultados, resumo
 
   const fasesDaBarra = (versao: Versao) =>
     fases(versao).filter((fase) => incluirLeitura || fase !== 'leitura');
+  const referencias: Referencia[] = [];
+  const sequencialPc = resumo?.sequencial[tamanho];
+  if (sequencialPc) {
+    referencias.push({ nome: 'Sequencial', versao: 'sequencial', medicao: sequencialPc });
+  }
+  const melhorMpi = Object.entries(resumo?.mpi[tamanho] ?? {}).sort(
+    (a, b) => a[1].tempos.calculo.media - b[1].tempos.calculo.media,
+  )[0];
+  if (melhorMpi) {
+    const quantidade = melhorMpi[0];
+    const unidade = quantidade === '1' ? 'processo' : 'processos';
+    referencias.push({
+      nome: `Melhor MPI, ${quantidade} ${unidade}`,
+      versao: 'mpi',
+      medicao: melhorMpi[1],
+    });
+  }
+  const melhorHip = [...(resumo?.hip[tamanho] ?? [])].sort(
+    (a, b) => a.tempos.calculo.media - b.tempos.calculo.media,
+  )[0];
+  if (melhorHip) {
+    const blocoHip = melhorHip.bloco?.replace('x', '×');
+    referencias.push({
+      nome: `Melhor HIP, ${blocoHip}, ${melhorHip.memoria}, ${melhorHip.host}`,
+      versao: 'hip',
+      medicao: melhorHip,
+    });
+  }
+  const referenciaConfiguracao = (configuracao: Configuracao): Medicao | undefined => {
+    if (configuracao.versao === 'sequencial') return resumo?.sequencial[configuracao.tamanho];
+    if (configuracao.versao === 'mpi') {
+      return resumo?.mpi[configuracao.tamanho]?.[configuracao.processos];
+    }
+    return resumo?.hip[configuracao.tamanho]?.find(
+      (item) =>
+        item.bloco === configuracao.bloco &&
+        item.memoria === configuracao.memoria &&
+        item.host === configuracao.host,
+    );
+  };
+  const comparar = (atual: number, pc: number) =>
+    atual <= pc
+      ? `${formatar(pc / atual)}× mais rápido`
+      : `${formatar(atual / pc)}× mais lento`;
+  const totalReferencia = (item: Referencia) =>
+    fasesDaBarra(item.versao).reduce(
+      (soma, fase) => soma + (item.medicao.tempos[fase]?.media ?? 0),
+      0,
+    );
   const fasesVisiveis = Array.from(
-    new Set(historico.flatMap((item) => fasesDaBarra(item.configuracao.versao))),
+    new Set([
+      ...referencias.flatMap((item) => fasesDaBarra(item.versao)),
+      ...historico.flatMap((item) => fasesDaBarra(item.configuracao.versao)),
+    ]),
   );
   const totalFases = (item: Execucao, linhas: LinhaExecucao[]) =>
     fasesDaBarra(item.configuracao.versao).reduce(
@@ -217,6 +363,7 @@ export default function ExecutarAoVivo({ tamanho, setTamanho, resultados, resumo
     );
   const escala = Math.max(
     0.001,
+    ...referencias.map(totalReferencia),
     ...historico.map((item) =>
       Math.max(
         totalFases(item, amostras(item)),
@@ -224,12 +371,28 @@ export default function ExecutarAoVivo({ tamanho, setTamanho, resultados, resumo
       ),
     ),
   );
-  const valoresPositivos = historico
-    .flatMap((item) => amostras(item).map((linha) => totalFases(item, [linha])))
-    .filter((valor) => valor > 0);
+  const valoresPositivos = [
+    ...referencias.map(totalReferencia),
+    ...historico.flatMap((item) => amostras(item).map((linha) => totalFases(item, [linha]))),
+  ].filter((valor) => valor > 0);
   const baseLog = valoresPositivos.length ? Math.min(...valoresPositivos) / 10 : 0.001;
   const posicao = (valor: number) =>
     escalaLog ? Math.log1p(valor / baseLog) / Math.log1p(escala / baseLog) : valor / escala;
+  const versoesIndisponiveis = Object.fromEntries(
+    Object.entries(maquina?.versoes ?? {})
+      .filter(([, item]) => !item.disponivel)
+      .map(([nome, item]) => [nome, item.motivo]),
+  );
+  const tamanhosIndisponiveis = Object.fromEntries(
+    tamanhos
+      .filter((item) => maquina && !maquina.tamanhos.includes(item))
+      .map((item) => [item, 'dados ausentes']),
+  );
+  const podeExecutar =
+    !rodando &&
+    maquina !== null &&
+    maquina.versoes[versao].disponivel &&
+    maquina.tamanhos.includes(tamanho);
 
   return (
     <section className="alternada">
@@ -237,17 +400,60 @@ export default function ExecutarAoVivo({ tamanho, setTamanho, resultados, resumo
         <h2>Executar ao vivo</h2>
         <p>Escolha uma versão e compare as execuções nesta sessão.</p>
       </div>
+      <div className="opcoes-corrida">
+        <label>
+          <input
+            type="checkbox"
+            checked={incluirLeitura}
+            onChange={(evento) => setIncluirLeitura(evento.target.checked)}
+          />
+          Incluir leitura do disco
+        </label>
+        <button
+          className="secundario"
+          aria-pressed={escalaLog}
+          onClick={() => setEscalaLog(!escalaLog)}
+        >
+          {escalaLog ? 'Escala linear' : 'Escala log'}
+        </button>
+      </div>
+      <ReferenciaPc
+        resumo={resumo}
+        tamanho={tamanho}
+        referencias={referencias}
+        fasesDaBarra={fasesDaBarra}
+        posicao={posicao}
+      />
+      <div className="legenda-fases">
+        {fasesVisiveis.map((fase) => (
+          <span key={fase}>
+            <i style={{ background: coresFases[fase] }} />
+            {nomesFases[fase]}
+          </span>
+        ))}
+      </div>
+      <h3>Nesta máquina</h3>
+      {maquina ? (
+        <p>
+          {maquina.cpu} · {maquina.nucleos} núcleos lógicos · {maquina.memoria_gb} GB ·{' '}
+          {maquina.sistema}
+        </p>
+      ) : (
+        <p>Backend indisponível. Inicie-o com <code>npm --prefix backend start</code>.</p>
+      )}
       <div className="formulario">
         <Seletor
           nome="Versão"
           valor={versao}
           opcoes={['sequencial', 'mpi', 'hip']}
+          indisponiveis={versoesIndisponiveis}
           mudar={(valor) => setVersao(valor as Versao)}
         />
         <Seletor
           nome="Tamanho"
           valor={tamanho}
           opcoes={[...tamanhos]}
+          indisponiveis={tamanhosIndisponiveis}
           mudar={(valor) => setTamanho(valor as Tamanho)}
         />
         {versao === 'mpi' && (
@@ -281,7 +487,7 @@ export default function ExecutarAoVivo({ tamanho, setTamanho, resultados, resumo
           opcoes={['1', '2', '3', '5', '10']}
           mudar={setRepeticoes}
         />
-        <button disabled={rodando} onClick={executar}>
+        <button disabled={!podeExecutar} onClick={executar}>
           {rodando ? 'Executando…' : 'Executar'}
         </button>
         <button
@@ -296,6 +502,12 @@ export default function ExecutarAoVivo({ tamanho, setTamanho, resultados, resumo
           Limpar comparação
         </button>
       </div>
+      {versao === 'mpi' && maquina && Number(processos) > maquina.nucleos && (
+        <p>São mais processos que os {maquina.nucleos} núcleos lógicos disponíveis.</p>
+      )}
+      {Object.entries(versoesIndisponiveis).map(([nome, motivo]) => (
+        <p className="nota" key={nome}>{nome.toUpperCase()}: {motivo}</p>
+      ))}
       <p role="status" className="estado-execucao">
         {estado}
       </p>
@@ -304,35 +516,10 @@ export default function ExecutarAoVivo({ tamanho, setTamanho, resultados, resumo
           {erro}
         </p>
       )}
-      <div className="opcoes-corrida">
-        <label>
-          <input
-            type="checkbox"
-            checked={incluirLeitura}
-            onChange={(evento) => setIncluirLeitura(evento.target.checked)}
-          />
-          Incluir leitura do disco
-        </label>
-        <button
-          className="secundario"
-          aria-pressed={escalaLog}
-          onClick={() => setEscalaLog(!escalaLog)}
-        >
-          {escalaLog ? 'Escala linear' : 'Escala log'}
-        </button>
-      </div>
       {!historico.length ? (
         <p className="vazio">Escolha uma configuração e execute para ver os tempos aqui.</p>
       ) : (
         <>
-          <div className="legenda-fases">
-            {fasesVisiveis.map((fase) => (
-              <span key={fase}>
-                <i style={{ background: coresFases[fase] }} />
-                {nomesFases[fase]}
-              </span>
-            ))}
-          </div>
           <div className="corrida">
             {historico.map((item, indice) => {
               const linhas = amostras(item);
@@ -345,6 +532,8 @@ export default function ExecutarAoVivo({ tamanho, setTamanho, resultados, resumo
                 linhas.every(
                   (linha) => linha.pixels_desmatados === item.referencia!.pixels_desmatados,
                 );
+              const referenciaMesma =
+                referenciaConfiguracao(item.configuracao)?.tempos.calculo.media;
               const ultima = item.linhas.at(-1);
               const total = totalFases(item, linhas);
               const largura = posicao(total);
@@ -409,6 +598,9 @@ export default function ExecutarAoVivo({ tamanho, setTamanho, resultados, resumo
                     {linhas.length ? (
                       <>
                         <strong>{formatar(calculo, 3)} s</strong>
+                        {referenciaMesma && calculo > 0 && (
+                          <span>{comparar(calculo, referenciaMesma)} que o PC</span>
+                        )}
                         <span>
                           {sequencial && calculo > 0
                             ? `${formatar(sequencial / calculo)}×`
@@ -431,6 +623,16 @@ export default function ExecutarAoVivo({ tamanho, setTamanho, resultados, resumo
               );
             })}
           </div>
+          {historico.filter((item) => item.estado === 'concluido').map((item) => {
+            const atual = media(amostras(item).map((linha) => linha.tempos.calculo));
+            const pc = referenciaConfiguracao(item.configuracao)?.tempos.calculo.media;
+            return pc && atual > 0 ? (
+              <p key={item.id}>
+                {rotulo(item.configuracao)}: esta máquina {formatar(atual, 3)} s vs PC{' '}
+                {formatar(pc, 3)} s ({comparar(atual, pc)})
+              </p>
+            ) : null;
+          })}
           <p className="nota">
             Barras: média das fases em segundos
             {incluirLeitura ? ', incluindo leitura' : ', sem leitura'}. Pontos: repetições
