@@ -1,0 +1,32 @@
+@page {
+  size: A4;
+  margin: 2cm;
+  @top-center { content: "Amazônia Paralela"; font: 9pt Arial, sans-serif; color: #6B7F75; }
+  @bottom-center { content: counter(page); font: 9pt Arial, sans-serif; color: #6B7F75; }
+}
+@page :first { @top-center { content: none; } @bottom-center { content: none; } }
+body { color: #1F2A26; font: 11pt/1.45 Georgia, serif; counter-reset: figura tabela; }
+h1, h2, h3, h4, table, .capa, .sumario { font-family: Arial, sans-serif; }
+h1, h2, h3 { break-after: avoid; line-height: 1.2; }
+h1 { font-size: 19pt; }
+h2 { font-size: 15pt; }
+h3 { font-size: 12pt; }
+p { orphans: 3; widows: 3; }
+.capa { min-height: 24cm; display: flex; flex-direction: column; justify-content: space-between; text-align: center; break-after: page; }
+.capa h1 { font-size: 26pt; margin-top: 5cm; }
+.capa .subtitulo { font-size: 15pt; }
+.sumario { break-after: page; }
+.sumario ul { padding-left: 1.2em; }
+a { color: inherit; text-decoration: none; }
+figure { margin: 1em auto; text-align: center; break-inside: avoid; counter-increment: figura; }
+figure img { max-width: 100%; max-height: 19cm; object-fit: contain; }
+figcaption { font-style: italic; font-size: 10pt; }
+figcaption::before { content: "Figura " counter(figura) " – "; }
+table { border-collapse: collapse; width: 100%; margin: 1em 0; font-size: 8.5pt; line-height: 1.25; font-variant-numeric: tabular-nums; counter-increment: tabela; }
+caption { text-align: center; font-style: italic; margin-bottom: .5em; }
+caption::before { content: "Tabela " counter(tabela) " – "; }
+th, td { border-bottom: 1px solid #DDE3DF; padding: 4px 5px; text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+th { background: #EEF3F0; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }

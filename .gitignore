@@ -10,3 +10,4 @@ __pycache__/
 .tmp/
 node_modules/
 frontend/dist/
+relatorio/relatorio.html
