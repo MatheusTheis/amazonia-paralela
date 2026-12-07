@@ -20,6 +20,17 @@ export default function App() {
   const [resultados, setResultados] = useState<Partial<Record<Tamanho, Resultado>>>({});
   const [resumo, setResumo] = useState<Resumo | null>(null);
 
+  // Os slides foram desenhados para 1366 × 768; em telas maiores, crescem na mesma proporção.
+  useEffect(() => {
+    const ajustarEscala = () => {
+      const escala = Math.min(2, Math.max(1, Math.min(innerWidth / 1366, innerHeight / 768)));
+      document.documentElement.style.setProperty("--escala-slide", escala.toFixed(3));
+    };
+    ajustarEscala();
+    window.addEventListener("resize", ajustarEscala);
+    return () => window.removeEventListener("resize", ajustarEscala);
+  }, []);
+
   useEffect(() => {
     tamanhos.forEach((t) => {
       carregarResultado(t)

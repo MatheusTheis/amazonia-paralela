@@ -20,9 +20,12 @@ main > .slide-claro {
   background: var(--superficie);
 }
 .slide-conteudo {
+  zoom: var(--escala-slide, 1);
   width: min(100%, 1280px);
   margin: auto;
-  padding: clamp(32px, 6vh, 64px) 96px clamp(48px, 8vh, 72px) 80px;
+  /* Dentro do zoom, vh também é ampliado: dividir pela escala mantém a altura da tela. */
+  padding: clamp(32px, calc(6vh / var(--escala-slide, 1)), 64px) 96px
+    clamp(48px, calc(8vh / var(--escala-slide, 1)), 72px) 80px;
 }
 .slide h2 {
   font-size: clamp(2.7rem, 4.7vw, 60px);
@@ -381,7 +384,7 @@ main > .capa {
 .fontes-janela img {
   display: block;
   width: 100%;
-  height: clamp(200px, 44vh, 380px);
+  height: clamp(200px, calc(44vh / var(--escala-slide, 1)), 380px);
   object-fit: cover;
   object-position: top left;
 }
