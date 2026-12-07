@@ -2,7 +2,7 @@
 titulo: Amazônia Paralela
 subtitulo: Detecção de desmatamento em imagens Sentinel-2 com MPI e GPU (HIP) — avaliação de desempenho
 disciplina: Programação Paralela
-autor: Matheus Theis
+autor: Matheus Theis e Bernardo Belmonte
 data: Dezembro de 2026
 ---
 

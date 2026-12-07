@@ -10,7 +10,7 @@ export default function Rodape() {
       <p>
         Programação Paralela
         <br />
-        Matheus Theis
+        Matheus Theis e Bernardo Belmonte
       </p>
     </footer>
   );

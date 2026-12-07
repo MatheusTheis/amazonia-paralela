@@ -10,9 +10,9 @@ com imagens do satélite Sentinel-2, implementada em três versões que produzem
 | MPI | C + Microsoft MPI | vários processos na CPU (memória distribuída) |
 | HIP | C++ + AMD HIP | GPU AMD Radeon RX 9070 XT |
 
-Trabalho da disciplina de Programação Paralela. O algoritmo (NDVI, filtro
-gaussiano 5×5, ΔNDVI, Sobel, máscara de desmatamento e histograma) está
-descrito em [docs/ESPECIFICACAO.md](docs/ESPECIFICACAO.md).
+Trabalho da disciplina de Programação Paralela, de Matheus Theis e Bernardo
+Belmonte. O algoritmo (NDVI, filtro gaussiano 5×5, ΔNDVI, Sobel, máscara de
+desmatamento e histograma) está descrito em [docs/ESPECIFICACAO.md](docs/ESPECIFICACAO.md).
 
 ## Resultados em uma tabela
 

@@ -395,9 +395,6 @@ main > .capa {
 }
 .curiosidades-grade .curiosidades-area {
   grid-column: 1 / -1;
-  display: flex;
-  align-items: baseline;
-  gap: 20px;
   border-top: 2px solid var(--desmatamento);
 }
 .curiosidades-area strong {
@@ -406,6 +403,7 @@ main > .capa {
   white-space: nowrap;
 }
 .curiosidades-area p {
+  margin-top: 8px !important;
   color: #c1d0c6;
   font-size: 16px;
 }
@@ -640,7 +638,6 @@ main > .capa {
   }
   .curiosidades-grade .curiosidades-area {
     grid-column: auto;
-    flex-wrap: wrap;
   }
   .curiosidades-area strong {
     font-size: 42px;
@@ -676,4 +673,7 @@ main > .capa {
   .conclusao-conteudo footer {
     margin-top: 40px;
   }
+}
+.sem-quebra {
+  white-space: nowrap;
 }

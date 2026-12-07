@@ -35,7 +35,7 @@ export default function Curiosidades({ resultado }: { resultado?: Resultado }) {
               <strong>{formatar(area / 100, 0)} km²</strong>
               <p>
                 de mata perdida no maior recorte entre 2018 e 2024. É mais que a cidade de São Paulo
-                inteira (1.521 km²).
+                inteira (<span className="sem-quebra">1.521 km²</span>).
               </p>
             </div>
           </div>

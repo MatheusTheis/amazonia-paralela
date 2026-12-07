@@ -38,7 +38,7 @@ export default function Capa({
           <p>
             Programação Paralela
             <br />
-            Matheus Theis, dezembro de 2026
+            Matheus Theis e Bernardo Belmonte, dezembro de 2026
           </p>
           <a href="#dados">
             Começar <span aria-hidden="true">→</span>
