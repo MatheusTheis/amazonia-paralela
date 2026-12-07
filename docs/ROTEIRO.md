@@ -43,8 +43,9 @@ saem do navegador e vão para o VS Code.
 - Da esquerda para a direita: o programa Copernicus, da ESA, tira a foto; a
   Amazon guarda uma cópia aberta; e o Earth Search é o catálogo onde achamos a
   nossa cena.
-- Na terceira tela, aponte o quadrado azul no mapa: "essa é a nossa foto de 13
-  de julho de 2024, em cima de Ariquemes".
+- Clique na terceira tela para ampliar e aponte o quadrado azul no mapa: "essa
+  é a nossa foto de 13 de julho de 2024, em cima de Ariquemes". Se tiver
+  internet, o botão "Abrir o site" mostra a página de verdade. Esc fecha.
 - "Não precisa de cadastro: um script em Python procura a foto com menos nuvem
   e baixa sozinho."
 

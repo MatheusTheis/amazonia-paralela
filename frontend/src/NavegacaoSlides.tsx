@@ -72,7 +72,7 @@ export default function NavegacaoSlides() {
         evento.metaKey ||
         alvo?.isContentEditable ||
         alvo?.closest(
-          'input, select, textarea, [contenteditable="true"], .maplibregl-map, .comparador',
+          'input, select, textarea, dialog, [contenteditable="true"], .maplibregl-map, .comparador',
         )
       )
         return;
