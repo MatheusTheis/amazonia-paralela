@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { derreter } from "./transicaoPixels";
 
 const slides = [
   ["capa", "Capa"],
@@ -118,7 +119,7 @@ export default function NavegacaoSlides() {
             aria-label={nome}
             title={nome}
             aria-current={indice === atual ? "true" : undefined}
-            onClick={() => irPara(indice)}
+            onClick={() => derreter(() => irPara(indice, true))}
           />
         ))}
       </div>
@@ -127,7 +128,7 @@ export default function NavegacaoSlides() {
           type="button"
           aria-label="Slide anterior"
           disabled={atual === 0}
-          onClick={() => irPara(indiceNaTela() - 1)}
+          onClick={() => derreter(() => irPara(indiceNaTela() - 1, true))}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M19 12H5M11 6l-6 6 6 6" />
@@ -140,7 +141,7 @@ export default function NavegacaoSlides() {
           type="button"
           aria-label="Próximo slide"
           disabled={atual === slides.length - 1}
-          onClick={() => irPara(indiceNaTela() + 1)}
+          onClick={() => derreter(() => irPara(indiceNaTela() + 1, true))}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M5 12h14M13 6l6 6-6 6" />
