@@ -40,6 +40,7 @@ export default function Mapa({ tamanho, setTamanho, limites, resultado }: Props)
   const estadoAtual = useRef({ tamanho, limites, camadas });
   estadoAtual.current = { tamanho, limites, camadas };
   const atualizarMapas = useRef<() => void>(() => {});
+  const verInteiro = useRef<() => void>(() => {});
 
   useEffect(() => {
     if (!tamanhos.every((item) => limites[item]) || !mapa2018.current || !mapa2024.current) return;
@@ -58,10 +59,20 @@ export default function Mapa({ tamanho, setTamanho, limites, resultado }: Props)
         zoom: 8,
         attributionControl: false,
         interactive: indice === 1,
+        // A roda do mouse continua rolando os slides; Ctrl + roda (ou os botões) dá zoom.
+        cooperativeGestures: indice === 1,
+        locale: {
+          'CooperativeGesturesHandler.WindowsHelpText': 'Use Ctrl + roda do mouse para dar zoom',
+          'CooperativeGesturesHandler.MacHelpText': 'Use ⌘ + rolagem para dar zoom',
+          'CooperativeGesturesHandler.MobileHelpText': 'Use dois dedos para mover o mapa',
+          'NavigationControl.ZoomIn': 'Aproximar',
+          'NavigationControl.ZoomOut': 'Afastar',
+        },
         // Mantém o desenho legível para a transição de slides copiar o mapa.
         canvasContextAttributes: { preserveDrawingBuffer: true },
       });
       if (indice === 1) {
+        mapa.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-left');
         mapa.addControl(
           new maplibregl.ScaleControl({ maxWidth: 120, unit: 'metric' }),
           'bottom-right',
@@ -170,6 +181,7 @@ export default function Mapa({ tamanho, setTamanho, limites, resultado }: Props)
       ajustar();
     };
     atualizarMapas.current = atualizar;
+    verInteiro.current = ajustar;
     lista.forEach((mapa, indice) =>
       mapa.on('load', () => {
         prontos[indice] = true;
@@ -182,6 +194,7 @@ export default function Mapa({ tamanho, setTamanho, limites, resultado }: Props)
     return () => {
       observador.disconnect();
       atualizarMapas.current = () => {};
+      verInteiro.current = () => {};
       lista.forEach((mapa) => mapa.remove());
     };
   }, [limites]);
@@ -239,6 +252,9 @@ export default function Mapa({ tamanho, setTamanho, limites, resultado }: Props)
             {formatar(limitesAtuais.area_km2 * 100, 0)} ha)
           </p>
         )}
+        <button type="button" className="ver-inteiro" onClick={() => verInteiro.current()}>
+          Ver recorte inteiro
+        </button>
         <div className="camadas">
           {(Object.keys(nomesCamadas) as (keyof typeof nomesCamadas)[]).map((chave) => (
             <label key={chave}>

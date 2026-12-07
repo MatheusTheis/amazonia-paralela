@@ -33,12 +33,59 @@
   transform: translate(-50%, -50%);
 }
 .comparador {
+  /* Só a alça (thumb) recebe o mouse; o resto do mapa fica livre para arrastar e dar zoom.
+     A folga de 22 px de cada lado alinha o centro da alça com a linha de divisão. */
   position: absolute;
-  inset: 0;
-  width: 100%;
+  top: 0;
+  left: -22px;
+  width: calc(100% + 44px);
   height: 100%;
+  margin: 0;
   opacity: 0;
+  pointer-events: none;
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+}
+.comparador::-webkit-slider-runnable-track {
+  height: 100%;
+}
+.comparador::-webkit-slider-thumb {
+  width: 44px;
+  height: 100vh;
+  pointer-events: auto;
   cursor: ew-resize;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.comparador::-moz-range-track {
+  height: 100%;
+}
+.comparador::-moz-range-thumb {
+  width: 44px;
+  height: 100vh;
+  border: 0;
+  pointer-events: auto;
+  cursor: ew-resize;
+}
+.mapas .maplibregl-ctrl-top-left {
+  top: 72px;
+  left: 22px;
+}
+.mapas .maplibregl-ctrl-group {
+  background: #0f1d18ed;
+  border-radius: 4px;
+  box-shadow: none;
+}
+.mapas .maplibregl-ctrl-group button {
+  width: 40px;
+  height: 40px;
+}
+.mapas .maplibregl-ctrl-group button + button {
+  border-top-color: var(--linha);
+}
+.mapas .maplibregl-ctrl-icon {
+  filter: invert(1);
 }
 .ano {
   position: absolute;
@@ -76,6 +123,17 @@
 .controles-mapa select {
   min-width: 0;
   max-width: 100%;
+}
+.ver-inteiro {
+  margin-top: 0.8rem;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--linha);
+  border-radius: 4px;
+  color: var(--texto);
+  background: transparent;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
 }
 .area-recorte {
   margin: 0.55rem 0 0;
