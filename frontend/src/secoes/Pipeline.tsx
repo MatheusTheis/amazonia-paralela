@@ -130,7 +130,8 @@ export default function Pipeline({ resultado }: { resultado?: Resultado }) {
           )}
           <h3>7. Histograma e área</h3>
           <p>
-            Contamos os pixels válidos por faixa e multiplicamos os desmatados por 0,01 hectare.
+            Contamos os pixels válidos por faixa e multiplicamos os desmatados por 0,01 hectare (a área
+            de chão que cada pixel do Sentinel-2 cobre: 10 m × 10 m).
           </p>
         </article>
       </div>
