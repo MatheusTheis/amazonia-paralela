@@ -16,6 +16,9 @@ BASE = Path(__file__).resolve().parent.parent
 DESTINO = BASE / 'frontend' / 'public' / 'visual'
 TAMANHOS = ('p', 'm', 'g', 'xg')
 TILES = ('20LMP', '20LNP', '20LMQ', '20LNQ')
+# Fotos e máscara saem com mais detalhe para o zoom no mapa; as outras camadas, 2048 px.
+RESOLUCAO_ZOOM = 4096
+RESOLUCAO_CAMADAS = 2048
 Image.MAX_IMAGE_PIXELS = None
 
 
@@ -193,18 +196,20 @@ def main():
         destino = DESTINO / tamanho
         destino.mkdir(parents=True, exist_ok=True)
         info = json.loads((entrada / 'info.json').read_text(encoding='utf-8'))
-        resolucao = min(2048, info['largura'])
+        resolucao = min(RESOLUCAO_CAMADAS, info['largura'])
+        resolucao_zoom = min(RESOLUCAO_ZOOM, info['largura'])
         exportar_limites(info, destino)
         shutil.copyfile(sequencial / 'resultado.json', destino / 'resultado.json')
         try:
-            imagens_reais(tamanho, info, cenas, resolucao, destino)
+            imagens_reais(tamanho, info, cenas, resolucao_zoom, destino)
         except Exception as erro:
             print(f'Falha nas imagens reais de {tamanho}: {erro}', flush=True)
             erros.append(tamanho)
         for nome in ('mascara', 'delta', 'sobel'):
             print(f'Convertendo {tamanho} {nome}', flush=True)
             imagem = binario(sequencial / f'{nome}.bin')
-            salvar(reduzir(imagem, resolucao, nome == 'mascara'), nome, destino / f'{nome}.png')
+            lado = resolucao_zoom if nome == 'mascara' else resolucao
+            salvar(reduzir(imagem, lado, nome == 'mascara'), nome, destino / f'{nome}.png')
         exportar_ndvi(entrada, resolucao, destino)
         if tamanho == 'p':
             exportar_pipeline(entrada, sequencial, info['altura'])
