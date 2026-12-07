@@ -44,7 +44,7 @@ function Histograma({ valores }: { valores: number[] }) {
 
 export default function Pipeline({ resultado }: { resultado?: Resultado }) {
   return (
-    <section>
+    <section id="pipeline">
       <div className="introducao">
         <h2>Como o cálculo funciona</h2>
         <p>

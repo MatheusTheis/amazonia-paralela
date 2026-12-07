@@ -1,15 +1,20 @@
-import { useEffect, useState } from 'react';
-import { carregarTodosLimites, carregarResultado, carregarResumo } from './dados';
-import type { Limites, Resultado, Resumo, Tamanho } from './tipos';
-import { tamanhos } from './tipos';
-import Mapa from './secoes/Mapa';
-import Pipeline from './secoes/Pipeline';
-import ExecutarAoVivo from './secoes/ExecutarAoVivo';
-import Desempenho from './secoes/Desempenho';
-import Rodape from './secoes/Rodape';
+import { useEffect, useState } from "react";
+import { carregarTodosLimites, carregarResultado, carregarResumo } from "./dados";
+import type { Limites, Resultado, Resumo, Tamanho } from "./tipos";
+import { tamanhos } from "./tipos";
+import Mapa from "./secoes/Mapa";
+import Pipeline from "./secoes/Pipeline";
+import ExecutarAoVivo from "./secoes/ExecutarAoVivo";
+import Desempenho from "./secoes/Desempenho";
+import Capa from "./secoes/Capa";
+import Dados from "./secoes/Dados";
+import Curiosidades from "./secoes/Curiosidades";
+import Desafio from "./secoes/Desafio";
+import Conclusao from "./secoes/Conclusao";
+import NavegacaoSlides from "./NavegacaoSlides";
 
 export default function App() {
-  const [tamanho, setTamanho] = useState<Tamanho>('p');
+  const [tamanho, setTamanho] = useState<Tamanho>("p");
   const [limites, setLimites] = useState<Partial<Record<Tamanho, Limites>>>({});
   const [resultados, setResultados] = useState<Partial<Record<Tamanho, Resultado>>>({});
   const [resumo, setResumo] = useState<Resumo | null>(null);
@@ -26,13 +31,17 @@ export default function App() {
 
   return (
     <>
-      <Mapa
-        tamanho={tamanho}
-        setTamanho={setTamanho}
-        limites={limites}
-        resultado={resultados[tamanho]}
-      />
       <main>
+        <Capa resultado={resultados.xg} resumo={resumo} />
+        <Dados />
+        <Curiosidades resultado={resultados.xg} />
+        <Desafio resumo={resumo} />
+        <Mapa
+          tamanho={tamanho}
+          setTamanho={setTamanho}
+          limites={limites}
+          resultado={resultados[tamanho]}
+        />
         <Pipeline resultado={resultados.p} />
         <ExecutarAoVivo
           tamanho={tamanho}
@@ -41,8 +50,9 @@ export default function App() {
           resumo={resumo}
         />
         <Desempenho tamanho={tamanho} setTamanho={setTamanho} resumo={resumo} />
+        <Conclusao resumo={resumo} />
       </main>
-      <Rodape />
+      <NavegacaoSlides />
     </>
   );
 }

@@ -395,7 +395,7 @@ export default function ExecutarAoVivo({ tamanho, setTamanho, resultados, resumo
     maquina.tamanhos.includes(tamanho);
 
   return (
-    <section className="alternada">
+    <section id="ao-vivo" className="alternada">
       <div className="introducao">
         <h2>Executar ao vivo</h2>
         <p>Escolha uma versão e compare as execuções nesta sessão.</p>

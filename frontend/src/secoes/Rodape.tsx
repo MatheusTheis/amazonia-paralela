@@ -10,7 +10,7 @@ export default function Rodape() {
       <p>
         Programação Paralela
         <br />
-        Nome do aluno
+        Matheus Theis
       </p>
     </footer>
   );

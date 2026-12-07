@@ -18,7 +18,7 @@ export default function Desempenho({
   const processos = resumo?.mpi[tamanho] ?? {};
   const gpu = resumo?.hip[tamanho] ?? [];
   return (
-    <section>
+    <section id="desempenho">
       <div className="introducao">
         <h2>Desempenho medido</h2>
         <p>Descartamos a primeira repetição e mostramos a média das demais.</p>

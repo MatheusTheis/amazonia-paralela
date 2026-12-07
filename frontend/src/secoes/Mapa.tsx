@@ -197,7 +197,7 @@ export default function Mapa({ tamanho, setTamanho, limites, resultado }: Props)
   }, [camadas]);
 
   return (
-    <section className="hero">
+    <section id="mapa" className="hero">
       <div className="mapas">
         <div ref={mapa2024} className="mapa" />
         <div className="recorte" style={{ clipPath: `inset(0 ${100 - divisao}% 0 0)` }}>
