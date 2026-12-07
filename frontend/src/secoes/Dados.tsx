@@ -12,11 +12,20 @@ export default function Dados() {
     <section id="dados" className="slide slide-claro">
       <div className="slide-conteudo dados-conteudo">
         <div className="slide-cabecalho">
-          <h2>
-            De onde vêm
-            <br />
-            os dados
-          </h2>
+          <div className="dados-titulo">
+            <h2>
+              De onde vêm
+              <br />
+              os dados
+            </h2>
+            <figure className="dados-satelite">
+              <img
+                src="/visual/fontes/sentinel2.webp"
+                alt="Maquete do satélite Sentinel-2, com o corpo dourado e o painel solar azul"
+              />
+              <figcaption>Maquete do Sentinel-2. Foto: Rama, CC BY-SA 2.0 FR</figcaption>
+            </figure>
+          </div>
           <p>
             Fotos de satélite públicas e gratuitas, da agência espacial europeia, baixadas sem
             cadastro da nuvem da Amazon.
