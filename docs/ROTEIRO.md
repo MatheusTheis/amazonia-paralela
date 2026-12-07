@@ -10,10 +10,9 @@ Matheus e Bernardo é uma sugestão; troquem à vontade.
   `mpi/processamento_mpi.c`, `gpu/kernels.hip`, `gpu/main.hip`.
 - No VS Code, **Ctrl+G** pula direto para uma linha: digite o número e dê Enter.
 
-Avance os slides clicando na seta do canto inferior direito: assim a tela
-"derrete" em colunas até o próximo slide, e ao voltar (seta ←) o efeito roda ao
-contrário. As teclas → e espaço também avançam, mas com uma rolagem simples,
-sem o efeito. Os momentos de código ficam entre os slides 7 e 8, quando vocês
+Avance os slides com a seta → do teclado ou com a seta do canto inferior
+direito: a tela "derrete" em colunas até o próximo slide, e ao voltar (seta ←)
+o efeito roda ao contrário. Os momentos de código ficam entre os slides 7 e 8, quando vocês
 saem do navegador e vão para o VS Code.
 
 ---

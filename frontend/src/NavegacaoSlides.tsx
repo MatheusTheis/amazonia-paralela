@@ -21,6 +21,8 @@ function irPara(indice: number, imediato = false) {
       imediato || matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
     block: "start",
   });
+  // Um salto instantâneo nem sempre dispara "scroll": avisa o contador do slide atual.
+  if (imediato) window.dispatchEvent(new Event("scroll"));
 }
 
 // Botões e pontos: troca com a transição de derreter (ao contrário quando volta).
@@ -28,11 +30,15 @@ function navegar(indice: number) {
   const atual = indiceNaTela();
   const alvo = Math.max(0, Math.min(slides.length - 1, indice));
   if (alvo === atual) return;
+  navegou = true;
   const destino = alvo < atual ? document.getElementById(slides[alvo][0]) : null;
   derreter(() => irPara(alvo, true), destino);
 }
 
 // Slide atual: o que cruza a linha a 35% da altura da tela.
+// Depois que a pessoa troca de slide, o salto inicial não deve mais puxá-la de volta.
+let navegou = false;
+
 function indiceNaTela() {
   const linha = innerHeight * 0.35;
   const indice = slides.findIndex(([id]) => {
@@ -50,12 +56,24 @@ export default function NavegacaoSlides() {
     ),
   );
   useEffect(() => {
-    const inicial = slides.findIndex(([id]) => `#${id}` === location.hash);
-    if (inicial >= 0) requestAnimationFrame(() => irPara(inicial, true));
+    // O navegador não deve restaurar a rolagem antiga: quem manda é o slide do endereço.
+    history.scrollRestoration = "manual";
+    const inicial = Math.max(
+      0,
+      slides.findIndex(([id]) => `#${id}` === location.hash),
+    );
+    requestAnimationFrame(() => irPara(inicial, true));
+    // Imagens que terminam de carregar mudam a altura das seções; reposiciona uma vez.
+    const aoCarregar = () => {
+      if (!navegou) irPara(inicial, true);
+    };
+    if (document.readyState !== "complete")
+      window.addEventListener("load", aoCarregar, { once: true });
     const atualizar = () => setAtual(indiceNaTela());
     window.addEventListener("scroll", atualizar, { passive: true });
     window.addEventListener("resize", atualizar);
     return () => {
+      window.removeEventListener("load", aoCarregar);
       window.removeEventListener("scroll", atualizar);
       window.removeEventListener("resize", atualizar);
     };
@@ -107,7 +125,8 @@ export default function NavegacaoSlides() {
           return;
         }
       }
-      irPara(
+      // Teclas trocam de slide com a mesma transição dos botões.
+      navegar(
         evento.key === "Home"
           ? 0
           : evento.key === "End"
