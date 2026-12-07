@@ -55,3 +55,37 @@
     grid-template-columns: 1fr;
   }
 }
+.pipeline-histograma {
+  grid-column: span 2;
+}
+.pipeline article > svg.histograma {
+  aspect-ratio: 620 / 290;
+}
+.histograma text {
+  text-anchor: middle;
+  font-family: inherit;
+}
+.histograma-zona {
+  fill: var(--texto);
+  font-size: 17px;
+  font-weight: 600;
+}
+.histograma-porcentagem,
+.histograma-marca,
+.histograma-eixo {
+  fill: var(--secundario);
+  font-size: 14px;
+}
+.histograma-corte {
+  fill: var(--texto);
+  font-size: 16px;
+  font-weight: 700;
+}
+.histograma-eixo {
+  font-size: 13px;
+}
+@media (max-width: 450px) {
+  .pipeline-histograma {
+    grid-column: auto;
+  }
+}
