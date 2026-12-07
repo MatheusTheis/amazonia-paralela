@@ -58,6 +58,8 @@ export default function Mapa({ tamanho, setTamanho, limites, resultado }: Props)
         zoom: 8,
         attributionControl: false,
         interactive: indice === 1,
+        // Mantém o desenho legível para a transição de slides copiar o mapa.
+        canvasContextAttributes: { preserveDrawingBuffer: true },
       });
       if (indice === 1) {
         mapa.addControl(

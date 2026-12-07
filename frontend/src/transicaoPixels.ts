@@ -1,33 +1,48 @@
-// Transição entre slides: a tela "derrete" em pixels, troca o slide e os pixels escorrem.
-const tamanho_pixel = 16;
-const tempo_cobrir = 420;
-const tempo_escorrer = 620;
-// Cores de imagem de satélite: mata, pasto e, de vez em quando, desmatamento.
-const cores = ["#0f1d18", "#172a23", "#1d3a2b", "#24543a", "#2f7d4e", "#3f6b4a"];
-const cores_raras = ["#c9a24a", "#e5484d"];
+// Transição entre slides: o que está na tela é cortado em colunas finas que
+// escorrem para baixo, como se derretesse, revelando o próximo slide por baixo.
+const largura_coluna = 24;
+const duracao = 900;
+const atraso_maximo = 350;
 
 let animando = false;
-
-function escolherCor() {
-  const sorteio = Math.random();
-  if (sorteio < 0.03) return cores_raras[sorteio < 0.012 ? 1 : 0];
-  return cores[Math.floor(Math.random() * cores.length)];
-}
 
 // Atraso de cada coluna como um passeio aleatório: vizinhas derretem quase juntas.
 function atrasosColunas(colunas: number) {
   const atrasos: number[] = [];
-  let atual = Math.random() * 0.3;
+  let atual = Math.random() * atraso_maximo;
   for (let coluna = 0; coluna < colunas; coluna++) {
-    atual = Math.min(0.35, Math.max(0, atual + (Math.random() - 0.5) * 0.08));
+    atual = Math.min(atraso_maximo, Math.max(0, atual + (Math.random() - 0.5) * 90));
     atrasos.push(atual);
   }
   return atrasos;
 }
 
-function progresso(tempo: number, duracao: number, atraso: number) {
-  const valor = (tempo / duracao - atraso) / (1 - 0.35);
-  return Math.min(1, Math.max(0, valor));
+// Cópia do que está visível: as seções que cruzam a tela, nas posições atuais.
+function copiarTela() {
+  const copia = document.createElement("main");
+  copia.className = "transicao-copia";
+  document.querySelectorAll<HTMLElement>("main > section").forEach((secao) => {
+    const retangulo = secao.getBoundingClientRect();
+    if (retangulo.bottom <= 0 || retangulo.top >= innerHeight) return;
+    const clone = secao.cloneNode(true) as HTMLElement;
+    clone.removeAttribute("id");
+    clone.querySelectorAll("[id]").forEach((elemento) => elemento.removeAttribute("id"));
+    // cloneNode não copia o desenho dos canvas (mapa): copiamos à mão.
+    const originais = secao.querySelectorAll("canvas");
+    clone.querySelectorAll("canvas").forEach((canvas, indice) => {
+      const original = originais[indice];
+      canvas.width = original.width;
+      canvas.height = original.height;
+      canvas.getContext("2d")?.drawImage(original, 0, 0);
+    });
+    clone.style.position = "absolute";
+    clone.style.top = `${retangulo.top}px`;
+    clone.style.left = `${retangulo.left}px`;
+    clone.style.width = `${retangulo.width}px`;
+    clone.style.height = `${retangulo.height}px`;
+    copia.appendChild(clone);
+  });
+  return copia;
 }
 
 export function derreter(trocar: () => void) {
@@ -38,72 +53,52 @@ export function derreter(trocar: () => void) {
   if (animando) return;
   animando = true;
 
-  const tela = document.createElement("canvas");
-  tela.className = "transicao-pixels";
-  tela.width = innerWidth;
-  tela.height = innerHeight;
-  document.body.appendChild(tela);
-  const contexto = tela.getContext("2d")!;
+  const copia = copiarTela();
+  const camada = document.createElement("div");
+  camada.className = "transicao-pixels";
+  const colunas = Math.ceil(innerWidth / largura_coluna);
+  const atrasos = atrasosColunas(colunas);
+  const animacoes: Animation[] = [];
 
-  const colunas = Math.ceil(innerWidth / tamanho_pixel);
-  const linhas = Math.ceil(innerHeight / tamanho_pixel);
-  const grade = Array.from({ length: colunas * linhas }, escolherCor);
-  const atrasos_cobrir = atrasosColunas(colunas);
-  const atrasos_escorrer = atrasosColunas(colunas);
-  // Cada coluna tem pingos de comprimento diferente na ponta.
-  const pingos = Array.from({ length: colunas }, () => Math.floor(Math.random() * 4));
-
-  function desenharColuna(coluna: number, ate_linha: number, deslocamento: number) {
-    for (let linha = 0; linha < ate_linha && linha < linhas; linha++) {
-      contexto.fillStyle = grade[linha * colunas + coluna];
-      contexto.fillRect(
-        coluna * tamanho_pixel,
-        linha * tamanho_pixel + deslocamento,
-        tamanho_pixel,
-        tamanho_pixel,
-      );
+  for (let coluna = 0; coluna < colunas; coluna++) {
+    const faixa = document.createElement("div");
+    faixa.className = "transicao-faixa";
+    faixa.style.left = `${coluna * largura_coluna}px`;
+    faixa.style.width = `${largura_coluna}px`;
+    const conteudo = coluna === 0 ? copia : (copia.cloneNode(true) as HTMLElement);
+    if (coluna > 0) {
+      // Canvas clonados de novo também perdem o desenho.
+      const fontes = copia.querySelectorAll("canvas");
+      conteudo.querySelectorAll("canvas").forEach((canvas, indice) => {
+        canvas.width = fontes[indice].width;
+        canvas.height = fontes[indice].height;
+        canvas.getContext("2d")?.drawImage(fontes[indice], 0, 0);
+      });
     }
-  }
-
-  let inicio = performance.now();
-
-  function cobrir(agora: number) {
-    const tempo = agora - inicio;
-    contexto.clearRect(0, 0, tela.width, tela.height);
-    for (let coluna = 0; coluna < colunas; coluna++) {
-      const p = progresso(tempo, tempo_cobrir, atrasos_cobrir[coluna]);
-      const suave = 1 - (1 - p) * (1 - p);
-      const ate = Math.ceil(suave * (linhas + pingos[coluna]));
-      desenharColuna(coluna, ate, 0);
-    }
-    if (tempo < tempo_cobrir) {
-      requestAnimationFrame(cobrir);
-      return;
-    }
-    trocar();
-    // Espera o navegador pintar o slide novo por baixo antes de escorrer.
-    requestAnimationFrame(() =>
-      requestAnimationFrame((depois) => {
-        inicio = depois;
-        requestAnimationFrame(escorrer);
-      }),
+    conteudo.style.left = `${-coluna * largura_coluna}px`;
+    faixa.appendChild(conteudo);
+    camada.appendChild(faixa);
+    animacoes.push(
+      faixa.animate(
+        [
+          { transform: "translateY(0)", filter: "brightness(1)" },
+          { transform: "translateY(115vh)", filter: "brightness(0.6)" },
+        ],
+        {
+          duration: duracao - atraso_maximo,
+          delay: atrasos[coluna],
+          easing: "cubic-bezier(0.55, 0, 0.9, 0.5)",
+          fill: "forwards",
+        },
+      ),
     );
   }
 
-  function escorrer(agora: number) {
-    const tempo = agora - inicio;
-    contexto.clearRect(0, 0, tela.width, tela.height);
-    for (let coluna = 0; coluna < colunas; coluna++) {
-      const p = progresso(tempo, tempo_escorrer, atrasos_escorrer[coluna]);
-      desenharColuna(coluna, linhas, p * p * innerHeight * 1.1);
-    }
-    if (tempo < tempo_escorrer) {
-      requestAnimationFrame(escorrer);
-      return;
-    }
-    tela.remove();
+  document.body.appendChild(camada);
+  // O slide novo já fica por baixo da cópia antes de a cópia começar a escorrer.
+  trocar();
+  Promise.all(animacoes.map((animacao) => animacao.finished)).finally(() => {
+    camada.remove();
     animando = false;
-  }
-
-  requestAnimationFrame(cobrir);
+  });
 }
