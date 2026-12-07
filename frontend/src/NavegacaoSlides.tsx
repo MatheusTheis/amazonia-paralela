@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 const slides = [
   ["capa", "Capa"],
   ["dados", "Dados"],
+  ["fontes", "Onde buscamos"],
   ["curiosidades", "Curiosidades"],
   ["desafio", "Por que paralelizar"],
   ["mapa", "Mapa"],
@@ -132,11 +133,13 @@ export default function NavegacaoSlides() {
             <path d="M19 12H5M11 6l-6 6 6 6" />
           </svg>
         </button>
-        <span>{atual + 1} de 9</span>
+        <span>
+          {atual + 1} de {slides.length}
+        </span>
         <button
           type="button"
           aria-label="Próximo slide"
-          disabled={atual === 8}
+          disabled={atual === slides.length - 1}
           onClick={() => irPara(indiceNaTela() + 1)}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">

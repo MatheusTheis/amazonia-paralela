@@ -211,7 +211,7 @@ main > .capa {
 }
 .dados-inferior {
   display: grid;
-  grid-template-columns: 1.1fr 1fr;
+  grid-template-columns: 1fr 1.3fr;
   gap: 48px;
 }
 .dados-inferior > div {
@@ -233,6 +233,110 @@ main > .capa {
   height: 150px;
   object-fit: cover;
   border-radius: 3px;
+}
+.dados-recortes {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.dados-mosaico {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 1;
+}
+.dados-mosaico img,
+.dados-mosaico svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 3px;
+}
+.dados-mosaico rect {
+  fill: none;
+  stroke: var(--computacao);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.dados-mosaico span {
+  position: absolute;
+  margin: 3px 0 0 4px;
+  padding: 0 3px;
+  border-radius: 2px;
+  background: #0f1d18cc;
+  color: var(--computacao);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.fontes-conteudo {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+.fontes-sites {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+}
+.fontes-sites li {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.fontes-sites strong {
+  margin-top: 8px;
+  font-size: 20px;
+  font-stretch: 110%;
+}
+.fontes-sites p {
+  color: var(--secundario);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.fontes-janela {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--linha);
+  border-radius: 6px;
+  background: var(--superficie);
+}
+.fontes-barra {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--linha);
+}
+.fontes-barra i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--linha);
+}
+.fontes-barra span {
+  flex: 1;
+  margin-left: 6px;
+  padding: 3px 10px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--fundo);
+  color: var(--secundario);
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.fontes-janela img {
+  display: block;
+  width: 100%;
+  height: clamp(180px, 36vh, 300px);
+  object-fit: cover;
+  object-position: top left;
 }
 .dados-fotos figcaption {
   margin-top: 8px;
@@ -515,6 +619,7 @@ main > .capa {
   }
   .slide-cabecalho,
   .dados-inferior,
+  .fontes-sites,
   .curiosidades-conteudo,
   .desafio-colunas,
   .conclusao-blocos {

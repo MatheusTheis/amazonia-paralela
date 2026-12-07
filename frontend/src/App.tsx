@@ -8,6 +8,7 @@ import ExecutarAoVivo from "./secoes/ExecutarAoVivo";
 import Desempenho from "./secoes/Desempenho";
 import Capa from "./secoes/Capa";
 import Dados from "./secoes/Dados";
+import Fontes from "./secoes/Fontes";
 import Curiosidades from "./secoes/Curiosidades";
 import Desafio from "./secoes/Desafio";
 import Conclusao from "./secoes/Conclusao";
@@ -34,6 +35,7 @@ export default function App() {
       <main>
         <Capa resultado={resultados.xg} resumo={resumo} />
         <Dados />
+        <Fontes />
         <Curiosidades resultado={resultados.xg} />
         <Desafio resumo={resumo} />
         <Mapa

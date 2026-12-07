@@ -1,3 +1,12 @@
+// Posição de cada recorte dentro do mosaico XG, em % (calculada dos bounds.json):
+// nome, x, y, largura, altura e x do rótulo.
+const recortes = [
+  ["XG", 0, 0, 100, 100, 0],
+  ["G", 47.6, 0, 52.4, 52.5, 47.6],
+  ["M", 47.6, 25.6, 26.7, 26.8, 47.6],
+  ["P", 56, 34, 10, 10, 66],
+] as const;
+
 export default function Dados() {
   return (
     <section id="dados" className="slide slide-claro">
@@ -68,45 +77,63 @@ export default function Dados() {
           </div>
           <div>
             <h3>Quatro tamanhos de entrada</h3>
-            <table>
-              <thead>
-                <tr>
-                  <th>Recorte</th>
-                  <th>Pixels</th>
-                  <th>Área</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>
-                    <strong>P</strong>
-                  </td>
-                  <td>2048 × 2048</td>
-                  <td>419 km²</td>
-                </tr>
-                <tr>
-                  <td>
-                    <strong>M</strong>
-                  </td>
-                  <td>5490 × 5490</td>
-                  <td>3.014 km²</td>
-                </tr>
-                <tr>
-                  <td>
-                    <strong>G</strong> <span>(um tile inteiro)</span>
-                  </td>
-                  <td>10980 × 10980</td>
-                  <td>12.056 km²</td>
-                </tr>
-                <tr>
-                  <td>
-                    <strong>XG</strong> <span>(mosaico de 4 tiles)</span>
-                  </td>
-                  <td>20480 × 20480</td>
-                  <td>41.943 km²</td>
-                </tr>
-              </tbody>
-            </table>
+            <div className="dados-recortes">
+              <figure className="dados-mosaico">
+                <img
+                  src="/visual/xg/real_2024.webp"
+                  alt="Mosaico de 2024 com os recortes P, M e G desenhados dentro do recorte XG"
+                />
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                  {recortes.map(([nome, x, y, largura, altura]) => (
+                    <rect key={nome} x={x} y={y} width={largura} height={altura} />
+                  ))}
+                </svg>
+                {recortes.map(([nome, , y, , , rotulo]) => (
+                  <span key={nome} style={{ left: `${rotulo}%`, top: `${y}%` }}>
+                    {nome}
+                  </span>
+                ))}
+              </figure>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Recorte</th>
+                    <th>Pixels</th>
+                    <th>Área</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <strong>P</strong>
+                    </td>
+                    <td>2048 × 2048</td>
+                    <td>419 km²</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <strong>M</strong>
+                    </td>
+                    <td>5490 × 5490</td>
+                    <td>3.014 km²</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <strong>G</strong> <span>(um tile inteiro)</span>
+                    </td>
+                    <td>10980 × 10980</td>
+                    <td>12.056 km²</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <strong>XG</strong> <span>(mosaico de 4 tiles)</span>
+                    </td>
+                    <td>20480 × 20480</td>
+                    <td>41.943 km²</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
             <p>3,5 GB baixados; 4,3 GB depois do preparo.</p>
           </div>
         </div>
