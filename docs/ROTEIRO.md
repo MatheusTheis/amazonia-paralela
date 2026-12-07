@@ -1,6 +1,6 @@
 # Roteiro da apresentação
 
-Duração prevista: 12 a 15 minutos, mais as perguntas. A divisão entre
+Duração prevista: 13 a 15 minutos, mais as perguntas. A divisão entre
 Matheus e Bernardo é uma sugestão; troquem à vontade.
 
 **Antes de começar:**
@@ -10,8 +10,11 @@ Matheus e Bernardo é uma sugestão; troquem à vontade.
   `mpi/processamento_mpi.c`, `gpu/kernels.hip`, `gpu/main.hip`.
 - No VS Code, **Ctrl+G** pula direto para uma linha: digite o número e dê Enter.
 
-Avance os slides com → ou espaço. Os momentos de código ficam entre os slides 7
-e 8, quando vocês saem do navegador e vão para o VS Code.
+Avance os slides clicando na seta do canto inferior direito: assim a tela
+"derrete" em colunas até o próximo slide, e ao voltar (seta ←) o efeito roda ao
+contrário. As teclas → e espaço também avançam, mas com uma rolagem simples,
+sem o efeito. Os momentos de código ficam entre os slides 7 e 8, quando vocês
+saem do navegador e vão para o VS Code.
 
 ---
 
@@ -25,6 +28,8 @@ e 8, quando vocês saem do navegador e vão para o VS Code.
 
 ## 2. De onde vêm os dados (1 min), Matheus
 
+- Ao lado do título está a maquete do Sentinel-2: "são dois satélites iguais a
+  este, que passam sobre a Amazônia sempre por volta das 10h30 da manhã".
 - Os quatro passos: o satélite tira a foto, ela vai para um catálogo na nuvem,
   usamos só duas "cores" (vermelho e infravermelho) e salvamos num arquivo
   simples.
@@ -32,10 +37,14 @@ e 8, quando vocês saem do navegador e vão para o VS Code.
   inteira do satélite) e G dentro de XG, que junta 4 fotos e tem 419 milhões
   de pixels.
 
-## 3. Onde buscamos as fotos (45 s), Matheus
+## 3. Onde buscamos as fotos (1 min), Matheus
 
-- Da esquerda para a direita: a ESA tira a foto, a Amazon guarda uma cópia
-  aberta e o Earth Search é o catálogo onde achamos a nossa cena.
+- São capturas dos sites de verdade, com o endereço em cima de cada uma.
+- Da esquerda para a direita: o programa Copernicus, da ESA, tira a foto; a
+  Amazon guarda uma cópia aberta; e o Earth Search é o catálogo onde achamos a
+  nossa cena.
+- Na terceira tela, aponte o quadrado azul no mapa: "essa é a nossa foto de 13
+  de julho de 2024, em cima de Ariquemes".
 - "Não precisa de cadastro: um script em Python procura a foto com menos nuvem
   e baixa sozinho."
 
@@ -54,10 +63,16 @@ e 8, quando vocês saem do navegador e vão para o VS Code.
   vai aparecer no código do MPI (o halo).
 - As três barras: 39,6 s → 6,7 s → 1,03 s no recorte XG.
 
-## 6. Mapa (1 min), Bernardo
+## 6. Mapa (1 min e 30 s), Bernardo
 
-- Arraste o comparador entre 2018 e 2024 e ligue a máscara vermelha.
-- Troque o recorte (P → XG) para mostrar o tamanho do problema.
+- Arraste a alça ↔ do meio para comparar 2018 e 2024, com a máscara vermelha
+  ligada.
+- Dê zoom numa mancha vermelha com os botões + e − do canto superior esquerdo
+  (ou Ctrl + roda do mouse) e arraste o mapa: "aqui era floresta em 2018 e
+  virou pasto". No recorte P a imagem tem o detalhe real do satélite, 10 m por
+  pixel.
+- Clique em "Ver recorte inteiro" para voltar e troque o recorte (P → XG) para
+  mostrar o tamanho do problema.
 
 ## 7. Pipeline (1 min), Matheus
 
@@ -77,10 +92,10 @@ Mostrem só as linhas abaixo. Não leiam o código: digam o que ele faz.
 
 | Linhas | O que mostrar | O que dizer |
 |---|---|---|
-| **8–12** | macro `HD` | "Com essa marca, a mesma função compila para a CPU e para a GPU. Nenhuma versão reescreve a conta, por isso os resultados batem bit a bit." |
-| **24–31** | `ndvi` | A nota de verde: infravermelho menos vermelho, dividido pela soma. |
-| **33–51** | `gaussiano` | Os 25 pesos e o laço de −2 a +2: é a janela 5×5 do slide 5. |
-| **71–73** | `classificar` | A regra do desmatamento em uma linha: era floresta (≥ 0,6), virou pasto (< 0,4) e caiu pelo menos 0,2. |
+| **8 a 12** | macro `HD` | "Com essa marca, a mesma função compila para a CPU e para a GPU. Nenhuma versão reescreve a conta, por isso os resultados batem bit a bit." |
+| **24 a 31** | `ndvi` | A nota de verde: infravermelho menos vermelho, dividido pela soma. |
+| **33 a 51** | `gaussiano` | Os 25 pesos e o laço de −2 a +2: é a janela 5×5 do slide 5. |
+| **71 a 73** | `classificar` | A regra do desmatamento em uma linha: era floresta (≥ 0,6), virou pasto (< 0,4) e caiu pelo menos 0,2. |
 
 ### B. Versão sequencial, Matheus
 
@@ -88,7 +103,7 @@ Mostrem só as linhas abaixo. Não leiam o código: digam o que ele faz.
 
 | Linhas | O que mostrar | O que dizer |
 |---|---|---|
-| **44–57** | os dois laços | "Um núcleo percorre pixel por pixel, linha por linha. É a referência: 39,6 s no XG." |
+| **44 a 57** | os dois laços | "Um núcleo percorre pixel por pixel, linha por linha. É a referência: 39,6 s no XG." |
 
 ### C. Versão MPI, Bernardo
 
@@ -96,11 +111,11 @@ Mostrem só as linhas abaixo. Não leiam o código: digam o que ele faz.
 
 | Linhas | O que mostrar | O que dizer |
 |---|---|---|
-| **7–16** | `dividir_linhas` | A imagem é cortada em faixas horizontais, uma por processo. |
-| **95–96** | primeiro `MPI_Scatterv` | O processo 0 leu a imagem e entrega a faixa de cada um. |
-| **105–115** | `trocar_halo` | As duas linhas extras que cada faixa pede ao vizinho de cima e de baixo, por causa do filtro 5×5. `MPI_Sendrecv` envia e recebe de uma vez, sem travar. |
-| **184–186** | `MPI_Reduce` | Cada processo conta os seus pixels, e o `MPI_SUM` junta tudo no processo 0. |
-| **224–236** | sequência em `processar_mpi` | Calcula → troca halo → calcula → troca halo. "Essas trocas e a distribuição chegam a 35% do tempo; é por isso que o MPI para em ~6,6×." |
+| **7 a 16** | `dividir_linhas` | A imagem é cortada em faixas horizontais, uma por processo. |
+| **95 a 96** | primeiro `MPI_Scatterv` | O processo 0 leu a imagem e entrega a faixa de cada um. |
+| **105 a 115** | `trocar_halo` | As duas linhas extras que cada faixa pede ao vizinho de cima e de baixo, por causa do filtro 5×5. `MPI_Sendrecv` envia e recebe de uma vez, sem travar. |
+| **184 a 186** | `MPI_Reduce` | Cada processo conta os seus pixels, e o `MPI_SUM` junta tudo no processo 0. |
+| **224 a 236** | sequência em `processar_mpi` | Calcula → troca halo → calcula → troca halo. "Essas trocas e a distribuição chegam a 35% do tempo; é por isso que o MPI para em ~6,6×." |
 
 ### D. Versão GPU (HIP), Bernardo
 
@@ -108,16 +123,16 @@ Mostrem só as linhas abaixo. Não leiam o código: digam o que ele faz.
 
 | Linhas | O que mostrar | O que dizer |
 |---|---|---|
-| **4–13** | `k_ndvi` | "Não tem laço: cada thread calcula **um** pixel. A placa roda dezenas de milhares ao mesmo tempo." |
-| **29–55** | `k_gauss_compartilhada` | Cada bloco copia seu pedaço da imagem (com 2 pixels de borda) para uma memória rápida dentro do chip, e o `__syncthreads()` espera todos terminarem a cópia. |
-| **72–99** | `k_histograma` | Muitas threads somando no mesmo contador: `atomicAdd` evita que uma apague a soma da outra. Primeiro soma por bloco, depois uma vez só na memória global. |
+| **4 a 13** | `k_ndvi` | "Não tem laço: cada thread calcula **um** pixel. A placa roda dezenas de milhares ao mesmo tempo." |
+| **29 a 55** | `k_gauss_compartilhada` | Cada bloco copia seu pedaço da imagem (com 2 pixels de borda) para uma memória rápida dentro do chip, e o `__syncthreads()` espera todos terminarem a cópia. |
+| **72 a 99** | `k_histograma` | Muitas threads somando no mesmo contador: `atomicAdd` evita que uma apague a soma da outra. Primeiro soma por bloco, depois uma vez só na memória global. |
 
 `gpu/main.hip`
 
 | Linhas | O que mostrar | O que dizer |
 |---|---|---|
-| **339–341** | `dim3 bloco` / `grade` | Quantos blocos de threads cobrem a imagem inteira. |
-| **281–284** | `hipMemcpy` para a placa | "Este é o gargalo: copiar as imagens para a placa e de volta leva 83 a 87% do tempo. A conta em si é rapidíssima." |
+| **339 a 341** | `dim3 bloco` / `grade` | Quantos blocos de threads cobrem a imagem inteira. |
+| **281 a 284** | `hipMemcpy` para a placa | "Este é o gargalo: copiar as imagens para a placa e de volta leva 83 a 87% do tempo. A conta em si é rapidíssima." |
 
 Voltem ao navegador.
 
