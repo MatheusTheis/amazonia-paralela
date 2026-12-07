@@ -12,6 +12,7 @@ import Fontes from "./secoes/Fontes";
 import Curiosidades from "./secoes/Curiosidades";
 import Desafio from "./secoes/Desafio";
 import Conclusao from "./secoes/Conclusao";
+import Codigo from "./secoes/Codigo";
 import NavegacaoSlides from "./NavegacaoSlides";
 
 export default function App() {
@@ -64,6 +65,7 @@ export default function App() {
         />
         <Desempenho tamanho={tamanho} setTamanho={setTamanho} resumo={resumo} />
         <Conclusao resumo={resumo} />
+        <Codigo />
       </main>
       <NavegacaoSlides />
     </>

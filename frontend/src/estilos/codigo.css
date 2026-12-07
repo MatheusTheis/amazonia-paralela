@@ -1,0 +1,128 @@
+/* Slides finais com trechos do código, desenhados como uma janela de editor. */
+.codigo-conteudo h2 {
+  margin-bottom: 28px;
+}
+.codigo-corpo {
+  display: grid;
+  grid-template-columns: 820px 1fr;
+  gap: 28px;
+  align-items: start;
+}
+.codigo-janela {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  background: #0b1712;
+}
+.codigo-barra {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 16px;
+  border-bottom: 1px solid var(--linha);
+  color: var(--secundario);
+  background: #13241d;
+  font-family: "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+  font-size: 14px;
+}
+.codigo-pontos {
+  display: flex;
+  gap: 6px;
+}
+.codigo-pontos i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--desmatamento);
+}
+.codigo-pontos i:nth-child(2) {
+  background: var(--pasto);
+}
+.codigo-pontos i:nth-child(3) {
+  background: var(--mata);
+}
+.codigo-janela pre {
+  margin: 0;
+  padding: 8px 0;
+  overflow-x: auto;
+  font-family: "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+  font-size: 16px;
+  line-height: 1.4;
+  font-variant-ligatures: none;
+  color: var(--texto);
+}
+.codigo-linha {
+  display: block;
+  padding: 0 18px 0 14px;
+  border-left: 3px solid transparent;
+}
+.codigo-linha-a {
+  border-left-color: var(--computacao);
+  background: rgb(108 196 201 / 13%);
+}
+.codigo-linha-b {
+  border-left-color: var(--pasto);
+  background: rgb(201 162 74 / 16%);
+}
+.codigo-numero {
+  display: inline-block;
+  margin-right: 18px;
+  color: #6f877b;
+  user-select: none;
+}
+.codigo-palavra {
+  color: var(--computacao);
+}
+.codigo-chamada {
+  color: #e3bd66;
+}
+.codigo-comentario {
+  color: #8ea597;
+  font-style: italic;
+}
+.codigo-notas {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.codigo-nota {
+  padding: 14px 14px 14px 16px;
+  border-left: 4px solid #4b6559;
+  border-radius: 0 8px 8px 0;
+  background: var(--superficie);
+}
+.slide-claro .codigo-nota {
+  background: var(--fundo);
+}
+.codigo-nota-a {
+  border-left-color: var(--computacao);
+}
+.codigo-nota-b {
+  border-left-color: var(--pasto);
+}
+.slide .codigo-nota h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+  color: var(--secundario);
+}
+.slide .codigo-nota-a h3 {
+  color: var(--computacao);
+}
+.slide .codigo-nota-b h3 {
+  color: #e3bd66;
+}
+.codigo-nota p {
+  font-size: 16px;
+  line-height: 1.45;
+}
+@media (max-width: 1000px) {
+  .codigo-corpo {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 799px) {
+  .codigo-janela pre {
+    font-size: 13px;
+  }
+}

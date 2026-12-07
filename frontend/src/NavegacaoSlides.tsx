@@ -12,6 +12,10 @@ const slides = [
   ["ao-vivo", "Executar ao vivo"],
   ["desempenho", "Desempenho"],
   ["conclusao", "Conclusão"],
+  ["codigo-calculo", "Código: o cálculo comum"],
+  ["codigo-sequencial", "Código: sequencial"],
+  ["codigo-mpi", "Código: MPI"],
+  ["codigo-hip", "Código: HIP"],
 ] as const;
 
 function irPara(indice: number, imediato = false) {
