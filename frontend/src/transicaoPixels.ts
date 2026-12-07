@@ -1,8 +1,9 @@
 // Transição entre slides: o que está na tela é cortado em colunas finas que
 // escorrem para baixo, como se derretesse, revelando o próximo slide por baixo.
+// Ao voltar, o filme roda ao contrário: o slide anterior sobe e se remonta por cima.
 const largura_coluna = 24;
-const duracao = 900;
-const atraso_maximo = 350;
+const duracao = 700;
+const atraso_maximo = 260;
 
 let animando = false;
 
@@ -17,12 +18,15 @@ function atrasosColunas(colunas: number) {
   return atrasos;
 }
 
-// Cópia do que está visível: as seções que cruzam a tela, nas posições atuais.
-function copiarTela() {
+// Cópia das seções que cruzam a tela, nas posições atuais; ou, ao voltar,
+// cópia do slide de destino como ele vai ficar depois da troca (no topo da tela).
+function copiarTela(destino?: HTMLElement) {
   const copia = document.createElement("main");
   copia.className = "transicao-copia";
-  document.querySelectorAll<HTMLElement>("main > section").forEach((secao) => {
-    const retangulo = secao.getBoundingClientRect();
+  const secoes = destino ? [destino] : document.querySelectorAll<HTMLElement>("main > section");
+  secoes.forEach((secao) => {
+    const atual = secao.getBoundingClientRect();
+    const retangulo = destino ? new DOMRect(atual.left, 0, atual.width, atual.height) : atual;
     if (retangulo.bottom <= 0 || retangulo.top >= innerHeight) return;
     const clone = secao.cloneNode(true) as HTMLElement;
     clone.removeAttribute("id");
@@ -45,7 +49,7 @@ function copiarTela() {
   return copia;
 }
 
-export function derreter(trocar: () => void) {
+export function derreter(trocar: () => void, voltarPara?: HTMLElement | null) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
     trocar();
     return;
@@ -53,7 +57,8 @@ export function derreter(trocar: () => void) {
   if (animando) return;
   animando = true;
 
-  const copia = copiarTela();
+  const voltar = Boolean(voltarPara);
+  const copia = copiarTela(voltarPara ?? undefined);
   const camada = document.createElement("div");
   camada.className = "transicao-pixels";
   const colunas = Math.ceil(innerWidth / largura_coluna);
@@ -78,26 +83,25 @@ export function derreter(trocar: () => void) {
     conteudo.style.left = `${-coluna * largura_coluna}px`;
     faixa.appendChild(conteudo);
     camada.appendChild(faixa);
+    const derretida = { transform: "translateY(115vh)", filter: "brightness(0.6)" };
+    const inteira = { transform: "translateY(0)", filter: "brightness(1)" };
     animacoes.push(
-      faixa.animate(
-        [
-          { transform: "translateY(0)", filter: "brightness(1)" },
-          { transform: "translateY(115vh)", filter: "brightness(0.6)" },
-        ],
-        {
-          duration: duracao - atraso_maximo,
-          delay: atrasos[coluna],
-          easing: "cubic-bezier(0.55, 0, 0.9, 0.5)",
-          fill: "forwards",
-        },
-      ),
+      faixa.animate(voltar ? [derretida, inteira] : [inteira, derretida], {
+        duration: duracao - atraso_maximo,
+        // Ao contrário, quem caiu por último é o primeiro a voltar.
+        delay: voltar ? atraso_maximo - atrasos[coluna] : atrasos[coluna],
+        easing: voltar ? "cubic-bezier(0.1, 0.5, 0.45, 1)" : "cubic-bezier(0.55, 0, 0.9, 0.5)",
+        fill: "both",
+      }),
     );
   }
 
   document.body.appendChild(camada);
-  // O slide novo já fica por baixo da cópia antes de a cópia começar a escorrer.
-  trocar();
+  // Indo em frente, o slide novo já fica por baixo da cópia antes de ela escorrer.
+  // Voltando, a troca só acontece quando a cópia terminou de se remontar.
+  if (!voltar) trocar();
   Promise.all(animacoes.map((animacao) => animacao.finished)).finally(() => {
+    if (voltar) trocar();
     camada.remove();
     animando = false;
   });

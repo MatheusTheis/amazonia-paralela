@@ -23,6 +23,15 @@ function irPara(indice: number, imediato = false) {
   });
 }
 
+// Botões e pontos: troca com a transição de derreter (ao contrário quando volta).
+function navegar(indice: number) {
+  const atual = indiceNaTela();
+  const alvo = Math.max(0, Math.min(slides.length - 1, indice));
+  if (alvo === atual) return;
+  const destino = alvo < atual ? document.getElementById(slides[alvo][0]) : null;
+  derreter(() => irPara(alvo, true), destino);
+}
+
 // Slide atual: o que cruza a linha a 35% da altura da tela.
 function indiceNaTela() {
   const linha = innerHeight * 0.35;
@@ -119,7 +128,7 @@ export default function NavegacaoSlides() {
             aria-label={nome}
             title={nome}
             aria-current={indice === atual ? "true" : undefined}
-            onClick={() => derreter(() => irPara(indice, true))}
+            onClick={() => navegar(indice)}
           />
         ))}
       </div>
@@ -128,7 +137,7 @@ export default function NavegacaoSlides() {
           type="button"
           aria-label="Slide anterior"
           disabled={atual === 0}
-          onClick={() => derreter(() => irPara(indiceNaTela() - 1, true))}
+          onClick={() => navegar(indiceNaTela() - 1)}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M19 12H5M11 6l-6 6 6 6" />
@@ -141,7 +150,7 @@ export default function NavegacaoSlides() {
           type="button"
           aria-label="Próximo slide"
           disabled={atual === slides.length - 1}
-          onClick={() => derreter(() => irPara(indiceNaTela() + 1, true))}
+          onClick={() => navegar(indiceNaTela() + 1)}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M5 12h14M13 6l6 6-6 6" />
