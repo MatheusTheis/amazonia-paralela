@@ -74,7 +74,8 @@ setas no canto inferior direito) para trocar de slide.
 ## 2. Baixar e preparar as imagens
 
 As imagens não estão no repositório porque são grandes. Elas vêm do catálogo
-público do Sentinel-2 na AWS (Earth Search), **sem login**. É preciso
+público do Sentinel-2 na AWS (Earth Search), **sem login**; os links diretos
+de cada arquivo estão na seção [Dataset](#dataset-imagens-usadas). É preciso
 [Python](https://www.python.org/) 3.11 ou mais novo (testado com 3.13).
 
 ```powershell
@@ -267,8 +268,36 @@ build.sh     compilação no Linux/macOS
 - **Falta memória no xg:** o recorte xg usa mais de 20 GB de RAM no MPI com
   poucos processos e cerca de 10,5 GB na placa. Use os recortes p, m e g.
 
-## Fonte dos dados
+## Dataset (imagens usadas)
 
-Imagens Sentinel-2 L2A (ESA / Copernicus), obtidas pelo catálogo STAC público
-Earth Search (Element 84), https://earth-search.aws.element84.com/v1, coleção
-`sentinel-2-l2a`.
+Imagens **Sentinel-2 nível L2A** (reflectância de superfície, 10 m por pixel),
+da ESA/Copernicus, distribuídas gratuitamente na AWS pelo projeto
+[Sentinel-2 Cloud-Optimized GeoTIFFs](https://registry.opendata.aws/sentinel-2-l2a-cogs/)
+e catalogadas no [Earth Search](https://earth-search.aws.element84.com/v1)
+(coleção `sentinel-2-l2a`). Não precisa de login.
+
+Usamos 8 fotos (4 tiles × 2 anos) e de cada uma só duas bandas: **B04**
+(vermelho) e **B08** (infravermelho próximo). Os links abaixo baixam cada
+arquivo direto (GeoTIFF, 16 bits). O link da cena abre os metadados completos
+(data, nuvens, coordenadas).
+
+| Tile | Data | Cena | Vermelho | Infravermelho |
+|---|---|---|---|---|
+| 20LNQ | 20/07/2018 | [S2A_20LNQ_20180720_0_L2A](https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2A_20LNQ_20180720_0_L2A) | [B04.tif](https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/20/L/NQ/2018/7/S2A_20LNQ_20180720_0_L2A/B04.tif) (215 MB) | [B08.tif](https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/20/L/NQ/2018/7/S2A_20LNQ_20180720_0_L2A/B08.tif) (233 MB) |
+| 20LNQ | 13/07/2024 | [S2B_20LNQ_20240713_0_L2A](https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_20LNQ_20240713_0_L2A) | [B04.tif](https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/20/L/NQ/2024/7/S2B_20LNQ_20240713_0_L2A/B04.tif) (214 MB) | [B08.tif](https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/20/L/NQ/2024/7/S2B_20LNQ_20240713_0_L2A/B08.tif) (246 MB) |
+| 20LMP | 08/09/2018 | [S2A_20LMP_20180908_1_L2A](https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2A_20LMP_20180908_1_L2A) | [B04.tif](https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/20/L/MP/2018/9/S2A_20LMP_20180908_1_L2A/B04.tif) (212 MB) | [B08.tif](https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/20/L/MP/2018/9/S2A_20LMP_20180908_1_L2A/B08.tif) (249 MB) |
+| 20LMP | 18/07/2024 | [S2A_20LMP_20240718_0_L2A](https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2A_20LMP_20240718_0_L2A) | [B04.tif](https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/20/L/MP/2024/7/S2A_20LMP_20240718_0_L2A/B04.tif) (219 MB) | [B08.tif](https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/20/L/MP/2024/7/S2A_20LMP_20240718_0_L2A/B08.tif) (249 MB) |
+| 20LNP | 20/07/2018 | [S2A_20LNP_20180720_0_L2A](https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2A_20LNP_20180720_0_L2A) | [B04.tif](https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/20/L/NP/2018/7/S2A_20LNP_20180720_0_L2A/B04.tif) (223 MB) | [B08.tif](https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/20/L/NP/2018/7/S2A_20LNP_20180720_0_L2A/B08.tif) (229 MB) |
+| 20LNP | 13/07/2024 | [S2B_20LNP_20240713_0_L2A](https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_20LNP_20240713_0_L2A) | [B04.tif](https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/20/L/NP/2024/7/S2B_20LNP_20240713_0_L2A/B04.tif) (224 MB) | [B08.tif](https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/20/L/NP/2024/7/S2B_20LNP_20240713_0_L2A/B08.tif) (244 MB) |
+| 20LMQ | 05/07/2018 | [S2B_20LMQ_20180705_1_L2A](https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_20LMQ_20180705_1_L2A) | [B04.tif](https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/20/L/MQ/2018/7/S2B_20LMQ_20180705_1_L2A/B04.tif) (213 MB) | [B08.tif](https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/20/L/MQ/2018/7/S2B_20LMQ_20180705_1_L2A/B08.tif) (249 MB) |
+| 20LMQ | 23/07/2024 | [S2B_20LMQ_20240723_0_L2A](https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_20LMQ_20240723_0_L2A) | [B04.tif](https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/20/L/MQ/2024/7/S2B_20LMQ_20240723_0_L2A/B04.tif) (214 MB) | [B08.tif](https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/20/L/MQ/2024/7/S2B_20LMQ_20240723_0_L2A/B08.tif) (245 MB) |
+
+- Os recortes **p, m e g** usam só o tile **20LNQ** (as 2 primeiras linhas da
+  tabela, 4 arquivos, cerca de 870 MB).
+- O recorte **xg** usa os 4 tiles (16 arquivos, cerca de 3,5 GB).
+- O script `dados/preparar.py` baixa esses mesmos arquivos para
+  `dados/brutos/` e os converte para o formato lido pelos programas; não é
+  preciso baixá-los à mão. A lista completa, com os metadados, está em
+  [dados/cenas.json](dados/cenas.json).
+- Para ver as fotos no navegador, use o
+  [STAC Browser](https://radiantearth.github.io/stac-browser/#/external/earth-search.aws.element84.com/v1/collections/sentinel-2-l2a).
