@@ -13,7 +13,9 @@ h2 { font-size: 15pt; }
 h3 { font-size: 12pt; }
 p { orphans: 3; widows: 3; }
 .capa { min-height: 24cm; display: flex; flex-direction: column; justify-content: space-between; text-align: center; break-after: page; }
-.capa h1 { font-size: 26pt; margin-top: 5cm; }
+.capa h1 { font-size: 26pt; margin-top: 0; }
+.capa-instituicao img { width: 8cm; height: auto; }
+.capa-instituicao p { font-size: 13pt; margin: 0.6cm 0 0; }
 .capa .subtitulo { font-size: 15pt; }
 .sumario { break-after: page; }
 .sumario ul { padding-left: 1.2em; }

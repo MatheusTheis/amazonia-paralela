@@ -1,6 +1,7 @@
 ---
 titulo: Amazônia Paralela
 subtitulo: Detecção de desmatamento em imagens de satélite com MPI e GPU (HIP)
+curso: Curso de Ciência da Computação
 disciplina: Programação Paralela
 autor: Matheus Theis e Bernardo Belmonte
 data: Dezembro de 2026
