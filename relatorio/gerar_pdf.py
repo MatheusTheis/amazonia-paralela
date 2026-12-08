@@ -57,7 +57,7 @@ def criar_html(arquivo):
     def campo(nome):
         return html.escape(str(metadados.get(nome, '')))
     logo = (PASTA / 'figuras' / 'logo_unijui.png').as_uri()
-    capa = f'''<section class="capa"><div class="capa-instituicao"><img src="{logo}" alt="Unijuí, Universidade Regional"><p>{campo('curso')}</p></div><div><h1>{campo('titulo')}</h1><p class="subtitulo">{campo('subtitulo')}</p></div><div><p>{campo('disciplina')}</p><p>{campo('autor')}</p><p>{campo('data')}</p></div></section>'''
+    capa = f'''<section class="capa"><div class="capa-instituicao"><img src="{logo}" alt="Unijuí, Universidade Regional"><p class="capa-universidade">{campo('instituicao')}</p><p>{campo('curso')}</p></div><div><h1>{campo('titulo')}</h1><p class="subtitulo">{campo('subtitulo')}</p></div><div><p>{campo('disciplina')}</p><p>{campo('autor')}</p><p>{campo('data')}</p></div></section>'''
     documento = f'''<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>{campo('titulo')}</title><link rel="stylesheet" href="{(PASTA / 'estilo.css').as_uri()}"></head><body>{capa}<nav class="sumario"><h1>Sumário</h1>{conversor.toc}</nav><main>{conteudo}</main></body></html>'''
     saida = arquivo.with_suffix('.html')
     saida.write_text(documento, encoding='utf-8')

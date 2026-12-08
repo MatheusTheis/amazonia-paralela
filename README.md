@@ -1,43 +1,65 @@
 # Amazônia Paralela
 
-Detecção de desmatamento em Rondônia (região de Ariquemes) entre 2018 e 2024
-com imagens do satélite Sentinel-2, implementada em três versões que produzem
-**exatamente o mesmo resultado**:
+Detecção de desmatamento em Rondônia (região de Ariquemes) entre 2018 e 2024,
+com imagens do satélite Sentinel-2. O mesmo cálculo foi implementado em três
+versões, que produzem **exatamente o mesmo resultado**:
 
 | Versão | Tecnologia | Onde roda |
 |---|---|---|
-| Sequencial | C (GCC) | 1 núcleo da CPU |
-| MPI | C + Microsoft MPI | vários processos na CPU (memória distribuída) |
-| HIP | C++ + AMD HIP | GPU AMD Radeon RX 9070 XT |
+| Sequencial | C11 (GCC) | 1 núcleo da CPU |
+| MPI | C11 + Microsoft MPI (ou Open MPI) | vários processos na CPU |
+| HIP | C++ + AMD HIP (equivalente ao CUDA para placas AMD) | GPU AMD Radeon RX 9070 XT |
 
-Trabalho da disciplina de Programação Paralela, de Matheus Theis e Bernardo
-Belmonte. O algoritmo (NDVI, filtro gaussiano 5×5, ΔNDVI, Sobel, máscara de
-desmatamento e histograma) está descrito em [docs/ESPECIFICACAO.md](docs/ESPECIFICACAO.md).
+Trabalho da disciplina de **Programação Paralela**, Curso de Ciência da
+Computação, Unijuí. Autores: **Matheus Theis** e **Bernardo Belmonte**.
 
-## Resultados em uma tabela
+- Relatório: [relatorio/relatorio.pdf](relatorio/relatorio.pdf)
+- Descrição detalhada do algoritmo: [docs/ESPECIFICACAO.md](docs/ESPECIFICACAO.md)
 
-Média de 9 execuções (10 repetições, descartada a primeira).
+> **Por que HIP e não CUDA?** A máquina usada tem uma placa AMD, que não roda
+> CUDA. O HIP tem o mesmo modelo de programação (kernels, blocos de threads,
+> memória global e compartilhada, cópias entre CPU e GPU) e a mesma sintaxe,
+> trocando o prefixo `cuda` por `hip`.
+
+## Resultados
+
+Média de 9 execuções por configuração (10 repetições, descartada a primeira).
 
 | Recorte | Pixels | Sequencial | Melhor MPI | Melhor HIP | Área desmatada |
 |---|---|---:|---:|---:|---:|
-| p | 2048² | 0,36 s | 0,074 s (8 proc., 4,9×) | 7,8 ms (47×) | 680 ha |
-| m | 5490² | 2,76 s | 0,42 s (16 proc., 6,6×) | 45 ms (61×) | 7.668 ha |
-| g | 10980² | 11,0 s | 1,75 s (16 proc., 6,3×) | 172 ms (64×) | 45.701 ha |
-| xg | 20480² | 39,6 s | 6,7 s (16 proc., 5,9×) | 1,03 s (39×) | 197.862 ha |
+| p | 2048 × 2048 | 0,36 s | 0,074 s (8 proc., 4,9×) | 7,8 ms (47×) | 680 ha |
+| m | 5490 × 5490 | 2,76 s | 0,42 s (16 proc., 6,6×) | 45 ms (61×) | 7.668 ha |
+| g | 10980 × 10980 | 11,0 s | 1,75 s (16 proc., 6,3×) | 172 ms (64×) | 45.701 ha |
+| xg | 20480 × 20480 | 39,6 s | 6,7 s (16 proc., 5,9×) | 1,03 s (39×) | 197.862 ha |
 
-Hardware: AMD Ryzen 7 5700X3D (8 núcleos / 16 threads), 32 GB DDR4-3200,
-AMD Radeon RX 9070 XT 16 GB (gfx1201), Windows 11 Pro.
+Máquina: AMD Ryzen 7 5700X3D (8 núcleos, 16 threads), 32 GB de RAM,
+AMD Radeon RX 9070 XT 16 GB, Windows 11 Pro. As medições brutas estão em
+[analise/resultados/](analise/resultados/).
 
 ---
 
-## 1. Ver a aplicação de apresentação (o jeito mais rápido)
+## O que é preciso para cada parte
 
-A aplicação web mostra o mapa antes/depois, o pipeline, os gráficos de
-desempenho e permite executar as versões ao vivo. As imagens e os resultados
-já estão no repositório, então **só para ver o mapa e os gráficos basta o
-Node.js** — não precisa baixar dados nem compilar nada.
+Os comandos abaixo são para **Windows (PowerShell)**, executados na pasta raiz
+do repositório. Para Linux/macOS, veja a seção 8.
 
-Requisito: [Node.js 20+](https://nodejs.org/).
+| Quero... | Preciso de | Seções |
+|---|---|---|
+| Só ver a aplicação de apresentação (mapa, gráficos, resultados) | Node.js 20+ | 1 |
+| Compilar e rodar sequencial e MPI | Python 3.11+, GCC, Microsoft MPI | 2, 3, 4, 5 |
+| Rodar também a versão HIP | AMD HIP SDK e uma placa AMD compatível | 3, 4 |
+| Rodar as versões pela aplicação | tudo acima + Node.js | 6 |
+
+Se o PowerShell bloquear os scripts `.ps1`, libere-os só nesta janela:
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+```
+
+## 1. Ver a aplicação de apresentação (sem compilar nada)
+
+As imagens e os resultados já estão no repositório, então basta o
+[Node.js](https://nodejs.org/) (versão 20 ou mais nova).
 
 ```powershell
 git clone https://github.com/MatheusTheis/amazonia-paralela.git
@@ -46,121 +68,137 @@ npm --prefix frontend install
 npm --prefix frontend run dev
 ```
 
-Abra http://localhost:5173 (F11 para tela cheia). Funciona sem internet.
+Abra http://localhost:5173 no navegador. Use as setas ← → do teclado (ou as
+setas no canto inferior direito) para trocar de slide.
 
-Para usar também a seção **Executar ao vivo**, rode o backend num segundo
-terminal (ele executa os programas de `bin/`, então os dados precisam estar
-preparados e as versões compiladas — ver as seções 2 e 3):
+## 2. Baixar e preparar as imagens
 
-```powershell
-npm --prefix backend install
-npm --prefix backend start
-```
-
-O roteiro sugerido de apresentação está em
-[frontend/README-visual.md](frontend/README-visual.md).
-
-## Rodar no macOS (apresentação)
-
-Instale as ferramentas do Xcode com `xcode-select --install` e o
-[Homebrew](https://brew.sh/). Depois, na raiz do projeto:
-
-```bash
-brew install node open-mpi
-chmod +x build.sh
-./build.sh todos
-```
-
-Copie deste PC as pastas `dados/bin/p`, `dados/bin/m` e `dados/bin/g` por
-pendrive ou nuvem para `dados/bin/` no Mac (aproximadamente 35 MB, 233 MB e
-923 MB, respectivamente). Como alternativa, gere os dados com Python pela
-seção 2, usando `dados/.venv/bin/python` no macOS.
-
-Em terminais separados, inicie backend e frontend:
-
-```bash
-npm --prefix backend install
-npm --prefix backend start
-# Em outro terminal:
-npm --prefix frontend install
-npm --prefix frontend run dev
-```
-
-Abra o endereço mostrado pelo Vite. HIP não roda no Mac; a referência fixa
-mostra os números da Radeon RX 9070 XT do PC de desenvolvimento.
-
-## 2. Preparar os dados
-
-Requisito: Python 3.11+ (testado com 3.13). Os dados vêm do catálogo público
-do Sentinel-2 na AWS (Earth Search), sem login. O download tem ~2,6 GB e os
-binários gerados ~4,3 GB; nada disso é versionado.
+As imagens não estão no repositório porque são grandes. Elas vêm do catálogo
+público do Sentinel-2 na AWS (Earth Search), **sem login**. É preciso
+[Python](https://www.python.org/) 3.11 ou mais novo (testado com 3.13).
 
 ```powershell
 python -m venv dados/.venv
 ./dados/.venv/Scripts/python.exe -m pip install -r dados/requirements.txt
-./dados/.venv/Scripts/python.exe dados/buscar_cenas.py
+./dados/.venv/Scripts/python.exe dados/preparar.py --tamanhos p,m,g
+```
+
+O comando `--tamanhos p,m,g` baixa só um tile do satélite (cerca de 870 MB) e
+gera os recortes p, m e g em `dados/bin/` (1,2 GB). Para testar rápido, use
+`--tamanhos p` (35 MB depois de pronto; o download é o mesmo).
+
+O recorte **xg** junta quatro tiles: são **3,5 GB de download** e mais 3,2 GB
+em disco, e a versão HIP precisa de uma placa com 16 GB. Para gerá-lo, rode o
+script sem opções, que gera os quatro recortes:
+
+```powershell
 ./dados/.venv/Scripts/python.exe dados/preparar.py
 ```
 
-`buscar_cenas.py` escolhe, para cada um dos 4 tiles (20LMP, 20LNP, 20LMQ,
-20LNQ) e cada ano, a cena de julho a setembro com menos nuvem entre as que
-têm menos de 5% de pixels sem dados; as cenas escolhidas ficam em
-[dados/cenas.json](dados/cenas.json). `preparar.py` gera os recortes p, m, g
-(tile 20LNQ) e xg (mosaico dos 4 tiles) em `dados/bin/`. Use
-`--tamanhos p,m` para gerar só alguns.
+As fotos usadas (uma por tile e por ano, na estação seca, com menos de 0,01% de
+nuvens) estão listadas em [dados/cenas.json](dados/cenas.json). O script
+`dados/buscar_cenas.py` refaz essa escolha; não é preciso rodá-lo.
 
-**Normalização:** quando a cena informa `earthsearch:boa_offset_applied=true`,
-o Earth Search já descontou o offset de reflectância, e o preparo não o aplica
-de novo. (Nos COGs do tile 20LNQ, a mediana do vermelho foi 800 em 2018 e 965
-em 2024, e a do infravermelho 2480 e 2586: os valores de 2024 já estão
-harmonizados com os de 2018.)
+## 3. Compilar
 
-## 3. Compilar e executar
+Instale:
 
-Requisitos:
+- **GCC** para Windows, por exemplo o [WinLibs](https://winlibs.com/)
+  (MinGW-w64, UCRT). O `gcc` precisa estar no PATH.
+- **Microsoft MPI**, o programa e o kit de desenvolvimento:
 
-- **GCC** (MinGW-w64 / WinLibs no Windows) — sequencial e MPI;
-- **Microsoft MPI** — runtime e SDK (`winget install Microsoft.msmpi` e
-  `winget install Microsoft.msmpisdk`);
-- **AMD HIP SDK 7.2** para Windows — versão HIP (GPU AMD RDNA; o código usa
-  `--offload-arch=gfx1201`, ajuste em `build.ps1` para outra placa).
+  ```powershell
+  winget install Microsoft.msmpi
+  winget install Microsoft.msmpisdk
+  ```
+
+- **Opcional, para a versão HIP:**
+  [AMD HIP SDK 7.2 para Windows](https://www.amd.com/en/developer/resources/rocm-hub/hip-sdk.html)
+  e uma placa AMD compatível. O `build.ps1` compila para a RX 9070 XT
+  (`--offload-arch=gfx1201`); para outra placa, troque esse valor no arquivo.
+
+Depois compile:
 
 ```powershell
-./build.ps1 todos        # ou: ./build.ps1 sequencial | mpi | hip
+./build.ps1 todos
 ```
 
-Todas as versões têm os mesmos argumentos:
-`<programa> <pasta_entrada> <pasta_saida> [--repeticoes N] [--sem-saida]`,
-e imprimem uma linha JSON por repetição com os tempos de cada fase.
+Os executáveis ficam em `bin/`. Também dá para compilar uma versão por vez:
+`./build.ps1 sequencial`, `./build.ps1 mpi` ou `./build.ps1 hip`. Com
+`todos`, a versão HIP só é compilada se o HIP SDK estiver instalado.
+
+Os caminhos de instalação esperados pelo `build.ps1` são os padrões:
+`C:\Program Files (x86)\Microsoft SDKs\MPI` e `C:\Program Files\AMD\ROCm\7.2`.
+
+## 4. Executar
+
+As três versões aceitam os mesmos argumentos:
+
+```
+<programa> <pasta_de_entrada> <pasta_de_saida> [--repeticoes N] [--sem-saida]
+```
+
+Cada repetição imprime uma linha JSON com o tempo de cada fase e a área
+desmatada. A pasta de saída recebe as imagens do resultado e o `resultado.json`.
 
 ```powershell
 # Sequencial
 ./bin/sequencial.exe dados/bin/p saidas/sequencial/p --repeticoes 3
 
 # MPI com 8 processos
-& 'C:/Program Files/Microsoft MPI/Bin/mpiexec.exe' -n 8 ./bin/mpi.exe dados/bin/p saidas/mpi/p_p8 --repeticoes 3
+& 'C:/Program Files/Microsoft MPI/Bin/mpiexec.exe' -n 8 ./bin/mpi.exe dados/bin/p saidas/mpi/p --repeticoes 3
 
-# HIP: bloco 16x16, gaussiano com memória compartilhada, cópias com memória pinned
+# HIP: blocos de 16x16 threads, memória compartilhada, cópias com memória pinned
 ./bin/hip.exe dados/bin/p saidas/hip/p --bloco 16x16 --memoria compartilhada --host pinned --repeticoes 3
 ```
 
-Opções do HIP: `--bloco LxA` (até 1024 threads), `--memoria global|compartilhada`,
-`--host pageable|pinned`.
+Opções só do HIP:
 
-## 4. Verificar que as versões dão o mesmo resultado
+| Opção | Valores | O que muda |
+|---|---|---|
+| `--bloco LxA` | ex.: `8x8`, `16x16`, `32x8`, `32x32` (até 1024 threads) | tamanho do bloco de threads |
+| `--memoria` | `global` ou `compartilhada` | onde o filtro gaussiano lê os vizinhos |
+| `--host` | `pageable` ou `pinned` | tipo de memória do PC usado nas cópias |
+
+`--sem-saida` não grava as imagens; serve para medir só o tempo.
+
+## 5. Conferir que as versões dão o mesmo resultado
 
 ```powershell
-./dados/.venv/Scripts/python.exe analise/verificar.py saidas/sequencial/p saidas/mpi/p_p8 --tolerancia 0 --tolerancia-mascara 0
+./dados/.venv/Scripts/python.exe analise/verificar.py saidas/sequencial/p saidas/mpi/p --tolerancia 0 --tolerancia-mascara 0
 ./dados/.venv/Scripts/python.exe analise/verificar.py saidas/sequencial/p saidas/hip/p --tolerancia 0 --tolerancia-mascara 0
 ```
 
-O verificador compara ΔNDVI, Sobel, máscara, histograma e área. MPI e HIP dão
-resultado **bit a bit igual** ao sequencial (o HIP é compilado com
-`-ffp-contract=off` para não usar FMA).
+O verificador compara a diferença de NDVI, as bordas (Sobel), a máscara, o
+histograma e a área. Com tolerância zero, MPI e HIP saem **bit a bit iguais**
+ao sequencial: todo o cálculo por pixel está num único arquivo,
+[comum/algoritmo.h](comum/algoritmo.h), usado pelas três versões, e tudo é
+compilado com `-ffp-contract=off`.
 
-## 5. Reproduzir os benchmarks
+## 6. Rodar as versões pela aplicação (opcional)
 
-Feche programas pesados antes; cada configuração roda 10 vezes.
+A aplicação tem um slide **Executar ao vivo**, que roda os programas de `bin/`
+e mostra os tempos. Para isso, as seções 2 e 3 precisam estar feitas. Abra dois
+terminais na raiz do repositório:
+
+```powershell
+# Terminal 1: servidor que executa os programas (porta 3001)
+npm --prefix backend install
+npm --prefix backend start
+```
+
+```powershell
+# Terminal 2: aplicação (porta 5173)
+npm --prefix frontend install
+npm --prefix frontend run dev
+```
+
+Abra http://localhost:5173. Sem o servidor, a aplicação funciona normalmente
+e mostra os resultados já medidos.
+
+## 7. Refazer as medições (opcional)
+
+Cada configuração roda 10 vezes. Feche programas pesados antes.
 
 ```powershell
 ./analise/benchmark.ps1 -Versao sequencial
@@ -168,31 +206,69 @@ Feche programas pesados antes; cada configuração roda 10 vezes.
 ./analise/benchmark.ps1 -Versao hip -Blocos 8x8,16x16,32x8,32x32 -Memorias global,compartilhada -Hosts pageable,pinned
 ```
 
-Os resultados brutos (JSONL) ficam em [analise/resultados/](analise/resultados/).
-Para atualizar a aplicação com novos resultados e imagens:
+Use `-Tamanhos p,m,g` se não gerou o recorte xg. Os resultados vão para
+`analise/resultados/`. Para atualizar gráficos, tabelas e a aplicação:
 
 ```powershell
+./dados/.venv/Scripts/python.exe analise/graficos.py
+./dados/.venv/Scripts/python.exe analise/tabelas.py
 ./dados/.venv/Scripts/python.exe analise/resumir_resultados.py
-./dados/.venv/Scripts/python.exe analise/exportar_visual.py
 ```
 
-## Estrutura
+O PDF do relatório é gerado a partir de `relatorio/relatorio.md` com
+`./dados/.venv/Scripts/python.exe relatorio/gerar_pdf.py` (usa o Microsoft Edge).
+
+## 8. Linux e macOS
+
+Sequencial e MPI também compilam com GCC/Clang e Open MPI. O HIP não roda no
+macOS.
+
+```bash
+# macOS: xcode-select --install; brew install node open-mpi
+# Ubuntu: sudo apt install build-essential openmpi-bin libopenmpi-dev nodejs npm python3-venv
+chmod +x build.sh
+./build.sh todos
+
+python3 -m venv dados/.venv
+dados/.venv/bin/python -m pip install -r dados/requirements.txt
+dados/.venv/bin/python dados/preparar.py --tamanhos p,m,g
+
+./bin/sequencial dados/bin/p saidas/sequencial/p --repeticoes 3
+mpiexec -n 8 ./bin/mpi dados/bin/p saidas/mpi/p --repeticoes 3
+```
+
+## Organização do código
 
 ```
-dados/       busca e preparo das imagens Sentinel-2 (Python)
-comum/       leitura/gravação dos binários e o cálculo por pixel (algoritmo.h), usado por todas as versões
-sequencial/  versão sequencial (C)
-mpi/         versão MPI: faixas de linhas, troca de halo, Scatterv/Gatherv/Reduce
-gpu/         versão HIP: kernels e programa principal
-analise/     verificação, benchmarks, resultados e scripts do visual
-frontend/    aplicação de apresentação (React + MapLibre + gráficos SVG)
-backend/     servidor que executa as versões e envia os tempos ao vivo (Node + Express)
-relatorio/   relatório em PDF
+comum/       cálculo por pixel (algoritmo.h), leitura/gravação das imagens e saída JSON, usados pelas três versões
+sequencial/  versão sequencial: um laço sobre todos os pixels
+mpi/         versão MPI: imagem dividida em faixas de linhas, troca de halo, Scatterv/Gatherv/Reduce
+gpu/         versão HIP: kernels (uma thread por pixel) e programa principal
+dados/       download e preparo das imagens Sentinel-2 (Python)
+analise/     verificação, benchmarks, resultados medidos, gráficos e tabelas
+relatorio/   relatório (Markdown e PDF)
+frontend/    aplicação de apresentação (React + MapLibre)
+backend/     servidor que executa as versões pela aplicação (Node + Express)
 docs/        especificação do algoritmo
+build.ps1    compilação no Windows
+build.sh     compilação no Linux/macOS
 ```
+
+## Problemas comuns
+
+- **`gcc` não é reconhecido:** o GCC não está no PATH. Abra um novo terminal
+  depois de instalar, ou adicione a pasta `bin` do WinLibs ao PATH.
+- **Erro com `mpi.h` ou `msmpi.lib`:** falta o kit de desenvolvimento
+  (`Microsoft.msmpisdk`), não só o programa.
+- **`mpiexec` não encontrado:** use o caminho completo,
+  `C:/Program Files/Microsoft MPI/Bin/mpiexec.exe`.
+- **`hipcc nao encontrado`:** o HIP SDK não está instalado. A versão HIP é
+  opcional; sequencial e MPI funcionam sem ela.
+- **Falta memória no xg:** o recorte xg usa mais de 20 GB de RAM no MPI com
+  poucos processos e cerca de 10,5 GB na placa. Use os recortes p, m e g.
 
 ## Fonte dos dados
 
 Imagens Sentinel-2 L2A (ESA / Copernicus), obtidas pelo catálogo STAC público
-Earth Search (Element 84) em https://earth-search.aws.element84.com/v1,
-coleção `sentinel-2-l2a`.
+Earth Search (Element 84), https://earth-search.aws.element84.com/v1, coleção
+`sentinel-2-l2a`.

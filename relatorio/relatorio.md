@@ -1,10 +1,11 @@
 ---
 titulo: Amazônia Paralela
 subtitulo: Detecção de desmatamento em imagens de satélite com MPI e GPU (HIP)
+instituicao: Universidade Regional do Noroeste do Estado do Rio Grande do Sul (Unijuí)
 curso: Curso de Ciência da Computação
 disciplina: Programação Paralela
 autor: Matheus Theis e Bernardo Belmonte
-data: Dezembro de 2026
+data: Ijuí, 07 de dezembro de 2026
 ---
 
 # Introdução

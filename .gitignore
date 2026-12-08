@@ -11,3 +11,13 @@ __pycache__/
 node_modules/
 frontend/dist/
 relatorio/relatorio.html
+
+# Arquivos locais de trabalho (nao fazem parte da entrega)
+.claude/
+AGENTS.md
+CLAUDE.md
+docs/ROTEIRO.md
+frontend/README-visual.md
+analise/gerar_previa.py
+analise/previa_mascara_*.png
+bin/
