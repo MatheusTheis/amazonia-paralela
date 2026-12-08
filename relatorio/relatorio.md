@@ -193,34 +193,6 @@ As três versões dão exatamente o mesmo resultado, e as duas versões paralela
 
 Os dois casos mostram a Lei de Amdahl na prática. No MPI, o ganho é limitado pelos 8 núcleos físicos, pela comunicação centralizada no processo 0 e pela velocidade da memória. Na GPU, o cálculo ficou tão rápido que **copiar os dados entre o PC e a placa passou a ser 83% a 87% do tempo**, e no maior recorte a própria memória da placa virou o gargalo.
 
-# Como compilar e executar
-
-As instruções completas estão no `README.md` do repositório. Resumo (Windows, PowerShell):
-
-```
-# dados (Python 3.11 ou mais novo)
-python -m venv dados/.venv
-./dados/.venv/Scripts/python.exe -m pip install -r dados/requirements.txt
-./dados/.venv/Scripts/python.exe dados/buscar_cenas.py
-./dados/.venv/Scripts/python.exe dados/preparar.py
-
-# compilação (GCC, MS-MPI, HIP SDK 7.2)
-./build.ps1 todos
-
-# execução
-./bin/sequencial.exe dados/bin/g saidas/sequencial/g --repeticoes 10
-mpiexec -n 8 ./bin/mpi.exe dados/bin/g saidas/mpi/g_p8 --repeticoes 10
-./bin/hip.exe dados/bin/g saidas/hip/g --bloco 16x16 --memoria global --host pinned --repeticoes 10
-
-# conferência e benchmarks
-./dados/.venv/Scripts/python.exe analise/verificar.py saidas/sequencial/g saidas/hip/g --tolerancia 0
-./analise/benchmark.ps1 -Versao mpi
-./analise/benchmark.ps1 -Versao hip
-
-# figuras, tabelas e este relatório
-./dados/.venv/Scripts/python.exe analise/graficos.py
-./dados/.venv/Scripts/python.exe analise/tabelas.py
-./dados/.venv/Scripts/python.exe relatorio/gerar_pdf.py
-```
+O código, as instruções para compilar e executar e os links das imagens usadas estão no repositório: <https://github.com/MatheusTheis/amazonia-paralela>.
 
 **Dados:** Sentinel-2 L2A (ESA/Copernicus), catálogo Earth Search em <https://earth-search.aws.element84.com/v1>, coleção `sentinel-2-l2a`. As cenas usadas estão listadas em `dados/cenas.json`.
